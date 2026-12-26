@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Hasta paneli{% endblock %}
+{% block content %}
+<section>
+  <div class="toolbar">
+    <h1>Merhaba, {{ patient.display_name }}</h1>
+    <form method="post" action="/hasta/cikis">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}">
+      <button type="submit" class="ghost">Çıkış yap</button>
+    </form>
+  </div>
+  <p class="muted">Erişim kodunuz {{ expires }} tarihine kadar geçerlidir.</p>
+
+  <div class="card-plain">
+    <h2>Sonuçlarım</h2>
+    <p>Henüz paylaşılmış bir sonuç yok. Hekiminiz sonuçları sizinle birlikte değerlendirebilir.</p>
+  </div>
+
+  <p class="note">Bu ekran tıbbi tavsiye içermez. Tedavi kararları hekiminizle birlikte verilir.</p>
+</section>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Ana sayfa{% endblock %}
+{% block content %}
+<section>
+  <h1>Akciğer kanseri için tanı destek sistemi</h1>
+  <p>Bu sistem, tümör görüntü özelliklerini, moleküler kural tablolarını ve ilaç yan etki eşiklerini hekimin değerlendirmesine sunar. Kararı hekim verir.</p>
+  <p class="note">Hasta verisi bu sürümde yalnızca kamu veri setleriyle çalışır. Hasta girişi yalnızca hekimin verdiği erişim koduyla yapılır.</p>
+</section>
+
+<section class="cards">
+  <a class="card" href="/doktor/giris">
+    <h2>Doktor girişi</h2>
+    <p>Hasta takma adı oluşturun, erişim kodu üretin ve sonuçları görüntüleyin.</p>
+  </a>
+  <a class="card" href="/hasta/giris">
+    <h2>Hasta girişi</h2>
+    <p>Hekiminizin verdiği erişim kodunu girerek kendi panelinize ulaşın.</p>
+  </a>
+</section>
+
+<section>
+  <h2>Proje hakkında</h2>
+  <p>Akciğer kanserinde EGFR mutasyonu taşıyan hastalar birinci basamakta EGFR tirozin kinaz inhibitörleriyle tedavi edilir. Ancak çoğu hasta zamanla direnç geliştirir. Bugün tedavi yanıtı büyük ölçüde tümör boyutunun ölçümüyle izlenir. Bu ölçüm, tümörün iç yapısındaki değişimi göstermez.</p>
+  <p><strong>Hipotez:</strong> Tümör içi heterojenlik, BT görüntüsünden hesaplanan doku düzensizliğiyle ölçülebilir. Bu ölçüm, EGFR-TKI direncinin erken bir işareti olabilir mi? Bu bir hipotezdir. Henüz test edilmedi.</p>
+  <p><strong>Durum:</strong> Araştırma aşamasında. İlk sonuçlar kamu veri seti üzerinde var. Dış doğrulama ve BT sonuçları henüz yok. Bu site tıbbi karar aracı değildir.</p>
+</section>
+
+<section>
+  <h2>Modüller ve durum</h2>
+  <ul>
+    <li><strong>Görüntü analizi ve doku özellikleri:</strong> Yöntem kuruldu. Kod sentetik testlerle doğrulandı. Gerçek BT görüntüleriyle ilk çalıştırma bekleniyor.</li>
+    <li><strong>Moleküler karar kuralları (ESMO kılavuzu):</strong> Kural tablosu hazır, kaynak doğrulaması sürüyor. Öneriler yalnızca sınıf düzeyindedir. Son karar hekime aittir.</li>
+    <li><strong>Direnç takibi (RECIST 1.1):</strong> Kuruldu, sentetik testlerle doğrulandı. Gerçek seri BT verisi olmadığı için sonuç yoktur.</li>
+    <li><strong>İlaç yan etki izleme (CTCAE v5.0):</strong> Mekanizma kuruldu. Kamu veride yan etki ölçümü olmadığı için tetiklenmez. Yalnızca doz azaltma önerisi gösterilir. Son karar hekime aittir.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Sınırlılıklar ve etik</h2>
+  <ul>
+    <li>EGFR mutant hasta sayısı, kullanılabilir veri setlerinde sınırlıdır.</li>
+    <li>Veri setlerinin çoğunda takip bilgisi eksiktir ve veriler tek merkezden gelebilir. Dış doğrulama ayrı bir adım olarak yapılacaktır.</li>
+    <li>Osimertinib ile tedavi edilen hastalarda radyomik direnç göstergelerinin geçerliliği henüz yeterince kanıtlanmamıştır.</li>
+    <li>İnsan verisiyle çalışılacaksa ilgili etik kurulun izni alınacaktır.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Ekip</h2>
+  <p>Elif Sena Karaaslan, Şeymanur Sevinçtekin, Rezzan Sıla Harman</p>
+  <p>İletişim: senaelif139@gmail.com</p>
+</section>
+{% endblock %}

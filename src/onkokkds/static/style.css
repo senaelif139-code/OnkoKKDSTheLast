@@ -1,0 +1,181 @@
+:root {
+  --ink: #1d2433;
+  --muted: #5b6475;
+  --line: #d9dee7;
+  --accent: #1f5f8b;
+  --accent-ink: #ffffff;
+  --bg: #f7f8fa;
+  --alert: #9b1c1c;
+  --alert-bg: #fde8e8;
+  --notice: #1d5c33;
+  --notice-bg: #e7f3ea;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.55;
+}
+
+a { color: var(--accent); }
+
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 1rem; top: 1rem; background: #fff; padding: 0.5rem; }
+
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 1rem 1.5rem;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+.brand { font-weight: 700; font-size: 1.15rem; color: var(--ink); text-decoration: none; }
+nav a { margin-left: 1rem; }
+
+main { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem; }
+.narrow { max-width: 420px; }
+
+h1 { font-size: 1.6rem; margin: 0.2rem 0 0.8rem; }
+h2 { font-size: 1.2rem; margin-top: 1.8rem; }
+
+label { display: block; margin: 0.8rem 0; font-weight: 600; }
+input[type="text"],
+input[type="email"],
+input[type="password"] {
+  display: block;
+  width: 100%;
+  margin-top: 0.3rem;
+  padding: 0.55rem 0.65rem;
+  font: inherit;
+  border: 1px solid #aab3c2;
+  border-radius: 6px;
+  background: #fff;
+}
+
+button {
+  font: inherit;
+  padding: 0.55rem 1rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  cursor: pointer;
+}
+button.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid #f0b429;
+  outline-offset: 2px;
+}
+
+form { margin: 0 0 0.5rem; }
+form.stack { max-width: 420px; }
+form.inline { display: flex; gap: 0.8rem; align-items: flex-end; flex-wrap: wrap; margin-top: 0.6rem; }
+form.inline label { margin: 0; flex: 1 1 240px; }
+
+.toolbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.toolbar form { margin: 0; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border: 1px solid var(--line);
+  margin-top: 0.6rem;
+}
+th, td { text-align: left; padding: 0.6rem 0.7rem; border-bottom: 1px solid var(--line); }
+th { background: #eef1f6; font-size: 0.92rem; }
+
+.code-box {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 1rem;
+}
+.code-box code {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 1.4rem;
+  letter-spacing: 0.08em;
+}
+
+.alert, .notice { padding: 0.7rem 0.9rem; border-radius: 6px; }
+.alert { background: var(--alert-bg); color: var(--alert); }
+.notice { background: var(--notice-bg); color: var(--notice); }
+
+.muted { color: var(--muted); }
+.note { font-size: 0.92rem; color: var(--muted); }
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.card, .card-plain {
+  display: block;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 1.2rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+.card:hover { border-color: var(--accent); }
+
+.site-footer {
+  max-width: 960px;
+  margin: 2rem auto;
+  padding: 1rem 1.5rem 2rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 600px) {
+  main { padding: 1.2rem 1rem; }
+}
+
+/* Analiz ve kamu vaka sayfaları */
+.caution {
+  background: #fff6e0;
+  border-left: 4px solid #c98a00;
+  padding: 0.7rem 0.9rem;
+  border-radius: 6px;
+}
+select {
+  display: block;
+  margin-top: 0.3rem;
+  padding: 0.5rem 0.6rem;
+  font: inherit;
+  border: 1px solid #aab3c2;
+  border-radius: 6px;
+  background: #fff;
+}
+.oneri {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 1rem 1.2rem;
+  margin: 0.8rem 0;
+}
+.etiket {
+  font-size: 0.8rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: #eef1f6;
+  color: var(--muted);
+  margin-left: 0.3rem;
+}

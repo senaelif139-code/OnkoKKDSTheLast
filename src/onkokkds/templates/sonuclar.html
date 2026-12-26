@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}Demo sonuçları{% endblock %}
+{% block content %}
+<section>
+  <h1>Demo sonuçları</h1>
+  <p class="caution">Bu bir araştırma prototipi çıktısıdır. Hekim kararının yerini almaz, gerçek hastalara uygulanmaz. Dış veri seti ile doğrulanmamıştır.</p>
+
+  {% if not analiz %}
+    <p class="muted">Demo henüz çalıştırılmadı. Proje kökünde şu komutu çalıştırın:</p>
+    <p><code>python -m onkokkds.analiz.demo --csv data/raw/klinik.csv --cikti results</code></p>
+  {% else %}
+    {% set meta = analiz.meta %}
+    {% set model = analiz.temel_model %}
+    {% set grup = analiz.egfr_karsilastirma %}
+    {% set kurallar = analiz.kurallar %}
+    {% set yan = analiz.yan_etki %}
+
+    <h2>Veri ve sürüm</h2>
+    <table>
+      <tr><th>Veri seti</th><td>{{ meta.veri_seti }}</td></tr>
+      <tr><th>Vaka sayısı</th><td>{{ analiz.klinik_ozet.kayit_sayisi }}</td></tr>
+      <tr><th>CSV SHA-256</th><td><code>{{ meta.csv_sha256 }}</code></td></tr>
+      <tr><th>Tohum</th><td>{{ meta.tohum }}</td></tr>
+      <tr><th>Sürüm</th><td>{{ meta.surum }}</td></tr>
+    </table>
+
+    <h2>Klinik temel model (adenokarsinom)</h2>
+    <p>{{ model.hedef }}. n = {{ model.n }} (pozitif {{ model.pozitif }}, negatif {{ model.negatif }}).
+       Yöntem: {{ model.yontem }}.</p>
+    <table>
+      <tr><th>AUC</th><td>{{ model.auc }}</td></tr>
+      <tr><th>%95 güven aralığı (hasta düzeyi bootstrap)</th><td>{{ model.auc_guven_araligi_95[0] }} – {{ model.auc_guven_araligi_95[1] }}</td></tr>
+      <tr><th>Duyarlılık (eşik {{ model.metrikler.esik }})</th><td>{{ model.metrikler.duyarlilik }}</td></tr>
+      <tr><th>Özgüllük (eşik {{ model.metrikler.esik }})</th><td>{{ model.metrikler.ozgulluk }}</td></tr>
+      <tr><th>Permütasyon testi p değeri</th><td>{{ model.permutasyon.p }} ({{ model.permutasyon.permutasyon_sayisi }} karıştırma)</td></tr>
+      <tr><th>Brier skoru (model)</th><td>{{ model.brier }}</td></tr>
+      <tr><th>Brier referansı (sabit prevalans tahmini)</th><td>{{ model.brier_referans_prevalans }}</td></tr>
+    </table>
+    {% if model.brier > model.brier_referans_prevalans %}
+    <p class="caution">Olasılık değerleri kalibre değildir. Brier skoru sabit prevalans tahmininden kötüdür. Model yüzde risk olarak değil, yalnızca sıralama aracı olarak okunmalıdır.</p>
+    {% endif %}
+    <h3>Kalibrasyon (beş eşit grup)</h3>
+    <table>
+      <tr><th>Grup</th><th>n</th><th>Ortalama tahmin</th><th>Gözlenen oran</th></tr>
+      {% for k in model.kalibrasyon %}
+      <tr><td>{{ loop.index }}</td><td>{{ k.n }}</td><td>{{ k.ortalama_tahmin }}</td><td>{{ k.gozlenen_oran }}</td></tr>
+      {% endfor %}
+    </table>
+    <h3>Karar eğrisi (net fayda)</h3>
+    <table>
+      <tr><th>Eşik</th><th>Model</th><th>Herkesi tedavi et</th><th>Hiç kimseyi tedavi etme</th></tr>
+      {% for s in model.karar_egrisi %}
+      <tr><td>{{ s.esik }}</td><td>{{ s.model }}</td><td>{{ s.hepsini_tedavi_et }}</td><td>{{ s.hicbirini_tedavi_etme }}</td></tr>
+      {% endfor %}
+    </table>
+    <p class="note">{{ model.not }}</p>
+
+    <h2>Sağkalım (adenokarsinom, EGFR durumuna göre)</h2>
+    <p>{{ analiz.sagkalim.yontem }}. Takip tanımı: {{ analiz.sagkalim.takip_tanimi }}</p>
+    <table>
+      <tr><th>Grup</th><th>n</th><th>Olay</th><th>Medyan sağkalım (yıl)</th><th>Medyan takip (yıl)</th><th>1 yıl (%95 GA)</th><th>3 yıl (%95 GA)</th><th>5 yıl (%95 GA)</th></tr>
+      {% for ad, g in analiz.sagkalim.gruplar.items() %}
+      <tr>
+        <td>{{ ad }}</td><td>{{ g.n }}</td><td>{{ g.olay }}</td>
+        <td>{% if g.medyan_sagkalim_yil is none %}ulaşılmadı{% else %}{{ g.medyan_sagkalim_yil }}{% endif %}</td>
+        <td>{{ g.medyan_takip_yil }}</td>
+        {% for y in ["1_yil", "3_yil", "5_yil"] %}
+        {% set v = g.sagkalim[y] %}
+        <td>{{ v.s }} ({{ v.alt }}–{{ v.ust }}), takipteki n = {{ v.n_risk }}{% if not v.guvenilir %} (güvenilir değil){% endif %}</td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </table>
+    <p>Log-rank p = {% if analiz.sagkalim.log_rank_p is none %}hesaplanamadı (bir grupta olay yok){% else %}{{ analiz.sagkalim.log_rank_p }}{% endif %}.</p>
+    <p class="caution">{{ analiz.sagkalim.not }}</p>
+
+    <h2>EGFR gruplarının karşılaştırması (adenokarsinom)</h2>
+    <p class="note">Pozitif n = {{ grup.pozitif_n }}, negatif n = {{ grup.negatif_n }}. Çoklu karşılaştırma düzeltmesi: {{ grup.duzeltme }}.</p>
+    <table>
+      <tr><th>Değişken</th><th>Yöntem</th><th>p</th><th>p (Holm)</th></tr>
+      {% for t in grup.testler %}
+      <tr><td>{{ t.alan }}</td><td>{{ t.yontem }}</td><td>{{ "%.4f"|format(t.p) }}</td><td>{{ "%.4f"|format(t.p_holm) }}</td></tr>
+      {% endfor %}
+    </table>
+
+    <h2>Ek doğrulama (sağlamlık ve keşifsel analizler)</h2>
+    <p class="note">Birincil protokol değişmedi. Bu analizler protokole ek olarak yapıldı.</p>
+    {% set m = analiz.ek_dogrulama.merkezler_arasi %}
+    <h3>Merkezler arası doğrulama (aynı kamu veri seti, iki merkez)</h3>
+    {% if m.durum == "hesaplanamadi" %}
+      <p class="caution">Yapılamadı: {{ m.neden }}</p>
+    {% else %}
+      <p class="note">{{ m.yontem }}</p>
+      <table>
+        <tr><th>Yön</th><th>Eğitim n</th><th>Test n</th><th>Test pozitif</th><th>AUC (%95 GA)</th></tr>
+        {% for s in [m.ileri, m.geri] %}
+        <tr><td>{{ s.yon }}</td><td>{{ s.egitim_n }}</td><td>{{ s.test_n }}</td><td>{{ s.test_pozitif }}</td>
+            <td>{{ s.auc }} ({{ s.auc_guven_araligi_95[0] }}–{{ s.auc_guven_araligi_95[1] }})</td></tr>
+        {% endfor %}
+      </table>
+      <p class="caution">{{ m.not }}</p>
+    {% endif %}
+
+    {% set cv = analiz.ek_dogrulama.tekrarli_cv %}
+    <h3>Tekrarlı çapraz doğrulama</h3>
+    {% if cv.durum == "hesaplanamadi" %}
+      <p class="caution">Yapılamadı: {{ cv.neden }}</p>
+    {% else %}
+      <p>{{ cv.tekrar }} farklı bölünmede ortalama AUC {{ cv.ortalama_auc }} (standart sapma {{ cv.standart_sapma }}, aralık {{ cv.en_dusuk }}–{{ cv.en_yuksek }}).</p>
+    {% endif %}
+
+    {% set eksik = analiz.ek_dogrulama.eksik_veri %}
+    <h3>Eksik veri duyarlılığı</h3>
+    {% if eksik.durum == "hesaplanamadi" %}
+      <p class="caution">Yapılamadı: {{ eksik.neden }}</p>
+    {% else %}
+      <p>Dışlanan vaka: {{ eksik.dislanan }}. Birincil AUC {{ eksik.birincil_tam_vaka.auc }}, genişletilmiş AUC {{ eksik.genisletilmis.auc }}.</p>
+    {% endif %}
+
+    {% set kes = analiz.ek_dogrulama.kesifsel_kalibrasyon %}
+    <h3>Keşifsel kalibrasyon (protokol dışı)</h3>
+    {% if kes.durum == "hesaplanamadi" %}
+      <p class="caution">Yapılamadı: {{ kes.neden }}</p>
+    {% else %}
+      <p class="caution">{{ kes.etiket }} Sınıf ağırlığı yok: Brier {{ kes.brier }}, sabit prevalans {{ kes.brier_referans_prevalans }}.</p>
+    {% endif %}
+
+    <h3>BT artımlı değer</h3>
+    <p class="muted">{{ analiz.ek_dogrulama.artimli_deger.neden }}</p>
+
+    <h2>Yöntem durumu</h2>
+    <table>
+      <tr><th>Modül</th><th>Durum</th></tr>
+      <tr><td>Klinik temel model ve sağkalım</td><td>Sonuç var. Dış doğrulama yok.</td></tr>
+      <tr><td>Merkezler arası test</td><td>Sonuç var. Aynı kamu veri setinin iki merkezi.</td></tr>
+      <tr><td>BT öznitelikleri ve artımlı değer</td><td>Kod hazır. Görüntü verisi bekleniyor.</td></tr>
+      <tr><td>İlaç sınıfı önerileri</td><td>Kural tabanlı öneri. Son karar hekimde. Doğruluğu ölçülmedi.</td></tr>
+      <tr><td>Direnç takibi (RECIST 1.1)</td><td>Sentetik testlerle doğrulandı. Gerçek ölçüm verisi yok.</td></tr>
+      <tr><td>Deneysel simülasyon</td><td>Deneysel. Klinik iddia yok.</td></tr>
+    </table>
+
+    <h2>Kural önerileri</h2>
+    <p>{{ kurallar.en_az_bir_oneri_olan_vaka }} / {{ kurallar.vaka_sayisi }} vakada en az bir öneri var.
+       Kural sürümü: {{ kurallar.surum }}</p>
+    <table>
+      <tr><th>Kural</th><th>Eşleşme sayısı</th></tr>
+      {% for kural_id, adet in kurallar.kural_sayilari.items() %}
+      <tr><td>{{ kural_id }}</td><td>{{ adet }}</td></tr>
+      {% else %}
+      <tr><td colspan="2">Eşleşen kural yok.</td></tr>
+      {% endfor %}
+    </table>
+
+    <h2>Yan etki, delta ve görüntü analizi</h2>
+    <p>Yan etki: {{ yan.not }} Ölçülmeyen ölçüm sayısı: {{ yan.olculmedi_sayisi }}.</p>
+    <p>Delta: {{ analiz.delta.neden or analiz.delta.durum }}</p>
+    <p>Görüntü öznitelikleri: {{ analiz.goruntu_ozellikleri.neden }}</p>
+
+    <h2>Sınırlılıklar</h2>
+    <ul>
+      {% for s in analiz.sinirliliklar %}<li>{{ s }}</li>{% endfor %}
+    </ul>
+
+    <p><a href="/sonuclar/rapor">Tam HTML raporunu aç</a></p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,71 @@
+{
+  "surum": "ESMO Oncogene-addicted NSCLC Living Guideline v1.4 (taslak eşleme)",
+  "durum": "Metinler ve madde numaraları C üyesi tarafından kılavuzdan doğrulanacak. dogrulandi=false olan kurallar yalnızca taslaktır ve raporda işaretlenir.",
+  "kurallar": [
+    {
+      "id": "ESMO-EGFR-01",
+      "kosul": {"egfr": ["pozitif"], "histoloji": ["adenokarsinom"]},
+      "seviye": "bilgi",
+      "baslik": "EGFR mutasyonu pozitif",
+      "metin": "EGFR mutasyonu pozitif adenokarsinom. Kılavuz bu durum için EGFR tirozin kinaz inhibitörlerini tedavi seçenekleri arasında tanımlar. Ajan, doz ve evreye uygunluk hekim tarafından değerlendirilir. Bu veri setinde uygulanan tedavi bilgisi yoktur.",
+      "kaynak": "ESMO Oncogene-addicted NSCLC v1.4, EGFR bölümü (madde no doğrulanacak)",
+      "dogrulandi": false
+    },
+    {
+      "id": "ESMO-EGFR-02",
+      "kosul": {"egfr": ["bilinmiyor", "test_edilmedi", "eksik"], "histoloji": ["adenokarsinom"]},
+      "seviye": "uyari",
+      "baslik": "Adenokarsinomda EGFR durumu belirsiz",
+      "metin": "Adenokarsinom vakasında EGFR durumu bilinmiyor ya da test edilmemiş. Kılavuz bu histolojide sürücü mutasyon taramasını önerir. Sonuç olmadan moleküler yol haritası çıkarılamaz.",
+      "kaynak": "ESMO Oncogene-addicted NSCLC v1.4, test önerileri (madde no doğrulanacak)",
+      "dogrulandi": false
+    },
+    {
+      "id": "ESMO-ALK-01",
+      "kosul": {"alk": ["pozitif"]},
+      "seviye": "bilgi",
+      "baslik": "ALK translokasyonu pozitif",
+      "metin": "ALK translokasyonu pozitif. Kılavuz ALK inhibitörlerini tedavi seçenekleri arasında tanımlar. Seçim ve doz hekime aittir.",
+      "kaynak": "ESMO Oncogene-addicted NSCLC v1.4, ALK bölümü (madde no doğrulanacak)",
+      "dogrulandi": false
+    },
+    {
+      "id": "ESMO-ALK-02",
+      "kosul": {"alk": ["bilinmiyor", "test_edilmedi", "eksik"], "histoloji": ["adenokarsinom"]},
+      "seviye": "uyari",
+      "baslik": "Adenokarsinomda ALK durumu belirsiz",
+      "metin": "Adenokarsinom vakasında ALK durumu bilinmiyor ya da test edilmemiş. Kılavuz bu histolojide ALK taramasını önerir.",
+      "kaynak": "ESMO Oncogene-addicted NSCLC v1.4, test önerileri (madde no doğrulanacak)",
+      "dogrulandi": false
+    },
+    {
+      "id": "ILAC-EGFR-01",
+      "kosul": {"egfr": ["pozitif"], "histoloji": ["adenokarsinom"]},
+      "seviye": "oneri",
+      "ilac_sinifi": "EGFR tirozin kinaz inhibitörü",
+      "baslik": "İlaç sınıfı önerisi: EGFR-TKI (yalnızca sınıf)",
+      "metin": "Kılavuz bu durumda EGFR tirozin kinaz inhibitörü sınıfını tedavi seçeneği olarak tanımlar. Somut ajan, doz ve tedavi sırası hekim tarafından seçilir. Bu öneri ajan adı ya da doz içermez. Kabul, reddet ya da ertele kararı hekime aittir.",
+      "kaynak": "ESMO Oncogene-addicted NSCLC v1.4, EGFR bölümü (madde no doğrulanacak)",
+      "dogrulandi": false
+    },
+    {
+      "id": "ILAC-ALK-01",
+      "kosul": {"alk": ["pozitif"]},
+      "seviye": "oneri",
+      "ilac_sinifi": "ALK tirozin kinaz inhibitörü",
+      "baslik": "İlaç sınıfı önerisi: ALK-TKI (yalnızca sınıf)",
+      "metin": "Kılavuz ALK pozitif hastalarda ALK inhibitörü sınıfını tedavi seçeneği olarak tanımlar. Somut ajan, doz ve tedavi sırası hekim tarafından seçilir. Bu öneri ajan adı ya da doz içermez. Kabul, reddet ya da ertele kararı hekime aittir.",
+      "kaynak": "ESMO Oncogene-addicted NSCLC v1.4, ALK bölümü (madde no doğrulanacak)",
+      "dogrulandi": false
+    },
+    {
+      "id": "ESMO-KRAS-01",
+      "kosul": {"kras": ["pozitif"]},
+      "seviye": "dikkat",
+      "baslik": "KRAS mutasyonu pozitif, alt tip bilinmiyor",
+      "metin": "KRAS mutasyonu pozitif. Hedefli tedavi kararı mutasyonun alt tipine (ör. G12C) bağlıdır. Bu veri setinde alt tip bilgisi yoktur, bu nedenle hedefli tedavi önerisi üretilmez.",
+      "kaynak": "ESMO Oncogene-addicted NSCLC v1.4, KRAS bölümü (madde no doğrulanacak)",
+      "dogrulandi": false
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+.venv/
+venv*/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Ham ve türetilmiş veri. Git'e eklenmez.
+data/raw/
+data/*.db
+*.db
+
+# Gizli anahtarlar ve yerel ayarlar
+.env
+
+# Geçici sonuçlar
+results/*.tmp

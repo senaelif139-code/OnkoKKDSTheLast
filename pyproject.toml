@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "onkokkds"
+version = "0.1.0"
+description = "OnkoKKDS: akciğer kanseri karar destek prototipi (araştırma amaçlı)"
+requires-python = ">=3.12"
+# Bağımlılıklar requirements.txt dosyasında tutulur. Önce onu kurun.
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+onkokkds = ["templates/*.html", "static/*.css", "analiz/*.json"]

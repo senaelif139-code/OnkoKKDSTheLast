@@ -1,0 +1,35 @@
+# OnkoKKDS: biçim, lint, testler ve bağımlılık taraması. Ham veri gerekmez.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Bağımlılıklar
+        run: pip install -r requirements.txt -r requirements-analiz.txt
+      - name: Biçim ve lint
+        run: |
+          ruff format --check .
+          ruff check .
+      - name: Testler
+        run: pytest -q
+
+  bagimlilik-taramasi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: pip-audit
+        run: |
+          pip install pip-audit
+          pip-audit -r requirements.txt -r requirements-analiz.txt

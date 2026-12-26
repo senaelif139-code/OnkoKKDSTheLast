@@ -1,0 +1,596 @@
+{
+  "delta": {
+    "durum": "kapsam_disi",
+    "neden": "Takip ölçümü (başlangıç ve takip tümör çapı) bu veri setinde yok."
+  },
+  "deneysel_simulasyon": {
+    "dosya": "deneysel_simulasyon.json",
+    "etiket": "DENEYSEL. Varsayımlı parametreler. Klinik yanıt, sağkalım ya da tedavi önerisi değildir."
+  },
+  "direnc_modulu": {
+    "durum": "sentetik_testle_dogrulandi",
+    "kural": "RECIST 1.1 (hedef lezyon toplamı). Eşikler taslaktır.",
+    "veri": "Kamu veri setinde seri BT ve tedavi yanıtı yoktur. Sonuç üretilmedi."
+  },
+  "egfr_karsilastirma": {
+    "duzeltme": "Holm",
+    "karsilastirma": "EGFR pozitif ve negatif, yalnızca adenokarsinom",
+    "negatif_n": 109,
+    "pozitif_n": 43,
+    "testler": [
+      {
+        "alan": "Yaş (yıl)",
+        "negatif": {
+          "medyan": 68.0,
+          "n": 109,
+          "q1": 63.0,
+          "q3": 75.0
+        },
+        "p": 0.855439,
+        "p_holm": 0.855439,
+        "pozitif": {
+          "medyan": 68.0,
+          "n": 43,
+          "q1": 63.5,
+          "q3": 75.0
+        },
+        "yontem": "Mann-Whitney U"
+      },
+      {
+        "alan": "Kilo (lb)",
+        "negatif": {
+          "medyan": 170.0,
+          "n": 77,
+          "q1": 137.0,
+          "q3": 195.0
+        },
+        "p": 0.013943,
+        "p_holm": 0.04183,
+        "pozitif": {
+          "medyan": 145.53,
+          "n": 25,
+          "q1": 126.0,
+          "q3": 171.0
+        },
+        "yontem": "Mann-Whitney U"
+      },
+      {
+        "alan": "Cinsiyet",
+        "kategoriler": [
+          "Female",
+          "Male"
+        ],
+        "negatif_dagilim": [
+          38,
+          71
+        ],
+        "p": 0.02724,
+        "p_holm": 0.05448,
+        "pozitif_dagilim": [
+          24,
+          19
+        ],
+        "yontem": "Fisher kesin testi"
+      },
+      {
+        "alan": "Sigara durumu",
+        "kategoriler": [
+          "Current",
+          "Former",
+          "Nonsmoker"
+        ],
+        "negatif_dagilim": [
+          21,
+          69,
+          19
+        ],
+        "p": 6.4e-05,
+        "p_holm": 0.000257,
+        "pozitif_dagilim": [
+          2,
+          19,
+          22
+        ],
+        "yontem": "Ki-kare"
+      }
+    ]
+  },
+  "ek_dogrulama": {
+    "alt_gruplar": {
+      "cinsiyet": [
+        {
+          "auc": 0.6573,
+          "auc_guven_araligi_95": [
+            0.5046,
+            0.8081
+          ],
+          "grup": "Female",
+          "n": 62,
+          "not": "",
+          "pozitif": 24
+        },
+        {
+          "auc": 0.7331,
+          "auc_guven_araligi_95": [
+            0.5895,
+            0.8476
+          ],
+          "grup": "Male",
+          "n": 90,
+          "not": "",
+          "pozitif": 19
+        }
+      ],
+      "merkez": [
+        {
+          "auc": 0.6674,
+          "auc_guven_araligi_95": [
+            0.5528,
+            0.7724
+          ],
+          "grup": "Stanford",
+          "n": 95,
+          "not": "",
+          "pozitif": 35
+        },
+        {
+          "auc": 0.7423,
+          "auc_guven_araligi_95": [
+            0.4999,
+            0.9116
+          ],
+          "grup": "VA",
+          "n": 57,
+          "not": "",
+          "pozitif": 8
+        }
+      ],
+      "min_sinif": 5,
+      "not": "Alt gruplarda AUC güven aralıkları geniştir. Gruplar arası fark testi yapılmadı ve çoklu karşılaştırma düzeltmesi uygulanmadı. Sonuçlar keşifseldir.",
+      "sigara": [
+        {
+          "auc": null,
+          "auc_guven_araligi_95": null,
+          "grup": "Current",
+          "n": 23,
+          "not": "Yeterli pozitif ya da negatif yok.",
+          "pozitif": 2
+        },
+        {
+          "auc": 0.603,
+          "auc_guven_araligi_95": [
+            0.469,
+            0.7285
+          ],
+          "grup": "Former",
+          "n": 88,
+          "not": "",
+          "pozitif": 19
+        },
+        {
+          "auc": 0.5227,
+          "auc_guven_araligi_95": [
+            0.3238,
+            0.7202
+          ],
+          "grup": "Nonsmoker",
+          "n": 41,
+          "not": "",
+          "pozitif": 22
+        }
+      ]
+    },
+    "artimli_deger": {
+      "durum": "veri_bekleniyor",
+      "neden": "BT öznitelikleri bu çalışmada hesaplanmadı. Analiz kodu hazır, veri gerekiyor."
+    },
+    "eksik_veri": {
+      "adenokarsinom_egfr_bilinen": 152,
+      "birincil_tam_vaka": {
+        "auc": 0.7232,
+        "auc_guven_araligi_95": [
+          0.6318,
+          0.808
+        ],
+        "n": 152
+      },
+      "dislanan": 0,
+      "eksik_alan_sayilari": {
+        "cinsiyet": 0,
+        "sigara": 0,
+        "yas": 0
+      },
+      "genisletilmis": {
+        "auc": 0.7232,
+        "auc_guven_araligi_95": [
+          0.6318,
+          0.808
+        ],
+        "n": 152,
+        "yontem": "Eksik yaş medyanla, eksik cinsiyet kipçe doldurulur. Eksiklik göstergeleri eklenir."
+      },
+      "not": "Genişletilmiş analiz, dışlanan vakaların birincil sonucu ne ölçüde değiştirdiğini gösterir. Eksik veri mekanizması bilinmediği için bu bir duyarlılık kontrolüdür.",
+      "tam_klinik_vaka": 152
+    },
+    "kesifsel_kalibrasyon": {
+      "auc": 0.7204,
+      "brier": 0.1788,
+      "brier_referans_prevalans": 0.2029,
+      "etiket": "KEŞİFSEL. Protokol dışıdır, birincil sonucun yerini almaz.",
+      "kalibrasyon": [
+        {
+          "gozlenen_oran": 0.0968,
+          "n": 31,
+          "ortalama_tahmin": 0.1138
+        },
+        {
+          "gozlenen_oran": 0.1935,
+          "n": 31,
+          "ortalama_tahmin": 0.1883
+        },
+        {
+          "gozlenen_oran": 0.2667,
+          "n": 30,
+          "ortalama_tahmin": 0.2337
+        },
+        {
+          "gozlenen_oran": 0.3,
+          "n": 30,
+          "ortalama_tahmin": 0.3322
+        },
+        {
+          "gozlenen_oran": 0.5667,
+          "n": 30,
+          "ortalama_tahmin": 0.5598
+        }
+      ],
+      "sinif_agirligi": "yok"
+    },
+    "merkezler_arasi": {
+      "geri": {
+        "auc": 0.5298,
+        "auc_guven_araligi_95": [
+          0.4012,
+          0.6623
+        ],
+        "brier": 0.2748,
+        "brier_referans_prevalans": 0.2327,
+        "egitim_n": 57,
+        "egitim_pozitif": 8,
+        "gozlenen_oran": 0.3684,
+        "metrikler": {
+          "duyarlilik": 0.2857,
+          "esik": 0.5,
+          "fn": 25,
+          "fp": 14,
+          "negatif_ongorucu_deger": 0.6479,
+          "ozgulluk": 0.7667,
+          "pozitif_ongorucu_deger": 0.4167,
+          "tn": 46,
+          "tp": 10
+        },
+        "ortalama_tahmin": 0.3278,
+        "test_n": 95,
+        "test_pozitif": 35,
+        "yon": "VA → Stanford"
+      },
+      "ileri": {
+        "auc": 0.7245,
+        "auc_guven_araligi_95": [
+          0.4837,
+          0.8955
+        ],
+        "brier": 0.1538,
+        "brier_referans_prevalans": 0.1207,
+        "egitim_n": 95,
+        "egitim_pozitif": 35,
+        "gozlenen_oran": 0.1404,
+        "metrikler": {
+          "duyarlilik": 0.125,
+          "esik": 0.5,
+          "fn": 7,
+          "fp": 3,
+          "negatif_ongorucu_deger": 0.8679,
+          "ozgulluk": 0.9388,
+          "pozitif_ongorucu_deger": 0.25,
+          "tn": 46,
+          "tp": 1
+        },
+        "ortalama_tahmin": 0.3263,
+        "test_n": 57,
+        "test_pozitif": 8,
+        "yon": "Stanford → VA"
+      },
+      "not": "Her iki merkez de aynı kamu veri setinden gelir. Bu tam dış doğrulama değildir. Farklı kurumdan veri gelene kadar sonuç bu sınırla okunur.",
+      "yontem": "Model bir merkezde eğitilir. Katsayılar ve 0,5 eşiği sabit tutulup diğer merkezde test edilir."
+    },
+    "tekrarli_cv": {
+      "en_dusuk": 0.6821,
+      "en_yuksek": 0.7232,
+      "n": 152,
+      "not": "Hiperparametre ayarlanmadığı için iç içe CV'nin seçim yanlılığı yoktur. Bu tekrarlar bölünme tesadüfüne bağlılığı ölçer.",
+      "ortalama_auc": 0.7008,
+      "standart_sapma": 0.0152,
+      "tekrar": 10
+    }
+  },
+  "goruntu_ozellikleri": {
+    "durum": "kapsam_disi",
+    "neden": "BT görüntüleri ekip tarafından TCIA'dan indirilip data/raw altına konduktan sonra hesaplanır. Bu çalışmada hesaplanmadı. Kod sentetik testlerle doğrulandı."
+  },
+  "klinik_ozet": {
+    "alk": {
+      "bilinmiyor": 39,
+      "negatif": 155,
+      "pozitif": 2,
+      "test_edilmedi": 15
+    },
+    "durum": {
+      "olu": 63,
+      "yasiyor": 148
+    },
+    "egfr": {
+      "bilinmiyor": 34,
+      "negatif": 129,
+      "pozitif": 43,
+      "test_edilmedi": 5
+    },
+    "eksik_oran": {
+      "alk": 0.0,
+      "cinsiyet": 0.0,
+      "ct_tarihi": 0.0,
+      "durum": 0.0,
+      "egfr": 0.0,
+      "histoloji": 0.0,
+      "kilo_lb": 0.28,
+      "kras": 0.0,
+      "m_evre": 0.232,
+      "merkez": 0.0,
+      "n_evre": 0.232,
+      "nuks": 0.005,
+      "olum_gunu": 0.701,
+      "sigara": 0.0,
+      "t_evre": 0.232,
+      "yas": 0.0
+    },
+    "histoloji": {
+      "adenokarsinom": 172,
+      "nos": 4,
+      "skuamoz": 35
+    },
+    "ilk_sorunlar": [],
+    "kayit_sayisi": 211,
+    "kras": {
+      "bilinmiyor": 34,
+      "negatif": 133,
+      "pozitif": 38,
+      "test_edilmedi": 6
+    },
+    "merkez": {
+      "Stanford": 118,
+      "VA": 93
+    },
+    "satir_sayisi": 211,
+    "sorun_sayisi": {
+      "hata": 0,
+      "uyari": 0
+    }
+  },
+  "kurallar": {
+    "en_az_bir_oneri_olan_vaka": 110,
+    "kural_sayilari": {
+      "ESMO-ALK-01": 2,
+      "ESMO-ALK-02": 35,
+      "ESMO-EGFR-01": 43,
+      "ESMO-EGFR-02": 20,
+      "ESMO-KRAS-01": 38,
+      "ILAC-ALK-01": 2,
+      "ILAC-EGFR-01": 43
+    },
+    "surum": "ESMO Oncogene-addicted NSCLC Living Guideline v1.4 (taslak eşleme)",
+    "vaka_sayisi": 211
+  },
+  "meta": {
+    "csv_sha256": "d66d907444b414b66f340f58c92736614e726787105d6277b5a6665b1311cb07",
+    "kural_surumu": "ESMO Oncogene-addicted NSCLC Living Guideline v1.4 (taslak eşleme)",
+    "surum": "0.2.0",
+    "tohum": 42,
+    "veri_seti": "NSCLC-Radiogenomics klinik etiketleri (TCIA)"
+  },
+  "sagkalim": {
+    "dislanan_takip_eksik": 0,
+    "gruplar": {
+      "EGFR negatif": {
+        "medyan_sagkalim_gun": null,
+        "medyan_sagkalim_yil": null,
+        "medyan_takip_gun": 1553.0,
+        "medyan_takip_yil": 4.25,
+        "n": 109,
+        "olay": 35,
+        "sagkalim": {
+          "1_yil": {
+            "alt": 0.8038,
+            "guvenilir": true,
+            "n_risk": 89,
+            "s": 0.8835,
+            "ust": 0.9321
+          },
+          "3_yil": {
+            "alt": 0.6106,
+            "guvenilir": true,
+            "n_risk": 53,
+            "s": 0.7149,
+            "ust": 0.7959
+          },
+          "5_yil": {
+            "alt": 0.4665,
+            "guvenilir": true,
+            "n_risk": 24,
+            "s": 0.5872,
+            "ust": 0.6896
+          }
+        }
+      },
+      "EGFR pozitif": {
+        "medyan_sagkalim_gun": 2356.0,
+        "medyan_sagkalim_yil": 6.45,
+        "medyan_takip_gun": 1161.0,
+        "medyan_takip_yil": 3.18,
+        "n": 43,
+        "olay": 7,
+        "sagkalim": {
+          "1_yil": {
+            "alt": 0.8266,
+            "guvenilir": true,
+            "n_risk": 41,
+            "s": 0.9535,
+            "ust": 0.9882
+          },
+          "3_yil": {
+            "alt": 0.682,
+            "guvenilir": true,
+            "n_risk": 23,
+            "s": 0.8438,
+            "ust": 0.9274
+          },
+          "5_yil": {
+            "alt": 0.682,
+            "guvenilir": false,
+            "n_risk": 8,
+            "s": 0.8438,
+            "ust": 0.9274
+          }
+        }
+      }
+    },
+    "hedef": "Adenokarsinomda EGFR durumuna göre sağkalım",
+    "log_rank_p": 0.066,
+    "not": "Bu bir ilişki analizidir. Evre, tedavi ve yaş bu karşılaştırmada düzeltilmemiştir. Sağkalım farkı EGFR'nin nedensel etkisi olarak yorumlanmaz. Risk kümesi 10 kişinin altına düşen zaman noktalarındaki tahminler güvenilir sayılmaz.",
+    "takip_tanimi": "Ameliyat tarihinden itibaren gün. Ölü vakada ölüm süresi, yaşayan vakada son bilinen yaşam tarihi.",
+    "yontem": "Kaplan–Meier, %95 log-log Greenwood güven aralığı, iki yönlü log-rank testi"
+  },
+  "sinirliliklar": [
+    "Veri seti ağırlıklı olarak cerrahi hastalarını içerir. İleri evre karar için sınırlıdır.",
+    "EGFR karşılaştırması ve temel model yalnızca adenokarsinom alt grubunda yapılır.",
+    "Klinik temel model dış veri seti ile doğrulanmadı. Performans iddiası yapılmaz.",
+    "Merkezler arası test aynı kamu veri setinin iki merkezidir. Tam dış doğrulama değildir.",
+    "Kalibrasyon sorunu vardır. Sınıf ağırlığı protokolde kilitlidir, keşifsel analiz ayrıdır.",
+    "Kural metinleri ve yan etki eşikleri kaynaktan doğrulanmadı (taslak).",
+    "Bu veri setinde yan etki ölçümü (ör. QTc) yoktur. Yan etki modülü tetiklenmez.",
+    "İlaç önerileri yalnızca sınıf düzeyindedir. Ajan ve doz hekim kararıdır.",
+    "RECIST modülü yalnızca sentetik testlerle doğrulandı. Gerçek ölçüm verisi yoktur.",
+    "BT tabanlı doku öznitelikleri bu çalışmada hesaplanmadı (görüntüler indirilmedi).",
+    "Takip ölçümü olmadığı için delta analizi yapılmadı.",
+    "Sağkalım karşılaştırması evre ve tedaviyi düzeltmez. EGFR farkı nedensel değildir.",
+    "Deneysel simülasyon klinik iddia taşımaz. Parametreler varsayımdır.",
+    "Çıktılar tedavi kararı değildir. Karar hekimin sorumluluğundadır."
+  ],
+  "temel_model": {
+    "auc": 0.7232,
+    "auc_guven_araligi_95": [
+      0.6318,
+      0.808
+    ],
+    "brier": 0.2128,
+    "brier_referans_prevalans": 0.2029,
+    "hedef": "EGFR pozitif (yalnızca adenokarsinom)",
+    "kalibrasyon": [
+      {
+        "gozlenen_oran": 0.0968,
+        "n": 31,
+        "ortalama_tahmin": 0.2295
+      },
+      {
+        "gozlenen_oran": 0.1613,
+        "n": 31,
+        "ortalama_tahmin": 0.3586
+      },
+      {
+        "gozlenen_oran": 0.3,
+        "n": 30,
+        "ortalama_tahmin": 0.4344
+      },
+      {
+        "gozlenen_oran": 0.3,
+        "n": 30,
+        "ortalama_tahmin": 0.5544
+      },
+      {
+        "gozlenen_oran": 0.5667,
+        "n": 30,
+        "ortalama_tahmin": 0.7658
+      }
+    ],
+    "karar_egrisi": [
+      {
+        "esik": 0.1,
+        "hepsini_tedavi_et": 0.2032,
+        "hicbirini_tedavi_etme": 0.0,
+        "model": 0.2032
+      },
+      {
+        "esik": 0.2,
+        "hepsini_tedavi_et": 0.1036,
+        "hicbirini_tedavi_etme": 0.0,
+        "model": 0.1086
+      },
+      {
+        "esik": 0.3,
+        "hepsini_tedavi_et": -0.0244,
+        "hicbirini_tedavi_etme": 0.0,
+        "model": 0.0122
+      },
+      {
+        "esik": 0.4,
+        "hepsini_tedavi_et": -0.1952,
+        "hicbirini_tedavi_etme": 0.0,
+        "model": -0.0197
+      },
+      {
+        "esik": 0.5,
+        "hepsini_tedavi_et": -0.4342,
+        "hicbirini_tedavi_etme": 0.0,
+        "model": -0.0263
+      }
+    ],
+    "metrikler": {
+      "duyarlilik": 0.5581,
+      "esik": 0.5,
+      "fn": 19,
+      "fp": 28,
+      "negatif_ongorucu_deger": 0.81,
+      "ozgulluk": 0.7431,
+      "pozitif_ongorucu_deger": 0.4615,
+      "tn": 81,
+      "tp": 24
+    },
+    "n": 152,
+    "negatif": 109,
+    "not": "Klinik temel model karşılaştırma taban çizgisidir. Eşik önceden sabitlenmiştir, veriye göre ayarlanmamıştır. Kalibrasyon, karar eğrisi ve permütasyon sonuçları iç doğrulamadır. Dış veri seti olmadan klinik performans iddiası yapılmaz.",
+    "ozellikler": [
+      "yas",
+      "kadin",
+      "sigara_eski",
+      "sigara_guncel"
+    ],
+    "permutasyon": {
+      "gozlenen_auc_fold_ortalamasi": 0.7113,
+      "karisik_etiket_ortalama_auc": 0.4957,
+      "p": 0.005,
+      "permutasyon_sayisi": 200,
+      "yontem": "etiketler karıştırılarak aynı CV hattı tekrarlandı (fold ortalaması AUC)"
+    },
+    "pozitif": 43,
+    "tohum": 42,
+    "yontem": "5 katlı tabakalı çapraz doğrulama, dengeli sınıf ağırlığı, lojistik regresyon"
+  },
+  "yan_etki": {
+    "not": "Bu veri setinde yan etki ölçümü yoktur. Eşikler ve doz önerileri taslaktır.",
+    "olculmedi_sayisi": 211,
+    "olcum_turleri": [
+      "QTC"
+    ],
+    "surum": "CTCAE v5.0 ve ilaç etiketi eşikleri (taslak)",
+    "tetiklenen_sayisi": 0
+  }
+}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Vaka {{ kayit.hasta_no }}{% endblock %}
+{% block content %}
+<section>
+  <p><a href="/doktor/kamu-vakalari">← Kamu vakaları</a></p>
+  <h1>Vaka {{ kayit.hasta_no }}</h1>
+  <p class="caution">Kamu veri setinin vakasıdır, hasta verisi değildir. Öneriler tedavi kararı değildir. Her öneri hekim değerlendirmesi gerektirir.</p>
+  {% if kaydedildi %}<p class="notice" role="status">Kararınız kaydedildi.</p>{% endif %}
+
+  <h2>Vaka bilgisi</h2>
+  <table>
+    <tr><th>Histoloji</th><td>{{ kayit.histoloji or "eksik" }}</td></tr>
+    <tr><th>EGFR</th><td>{{ kayit.egfr or "eksik" }}</td></tr>
+    <tr><th>KRAS</th><td>{{ kayit.kras or "eksik" }}</td></tr>
+    <tr><th>ALK</th><td>{{ kayit.alk or "eksik" }}</td></tr>
+    <tr><th>Yaş</th><td>{{ kayit.yas or "eksik" }}</td></tr>
+    <tr><th>Cinsiyet</th><td>{{ kayit.cinsiyet or "eksik" }}</td></tr>
+    <tr><th>Sigara durumu</th><td>{{ kayit.sigara or "eksik" }}</td></tr>
+    <tr><th>Sağkalım durumu</th><td>{{ kayit.durum or "eksik" }}</td></tr>
+  </table>
+
+  <h2>Kural önerileri</h2>
+  {% if not oneriler %}
+    <p class="muted">Bu vaka için eşleşen kural yok.</p>
+  {% endif %}
+  {% for o in oneriler %}
+    <article class="oneri">
+      <p><strong>{{ o.baslik }}</strong> <span class="etiket">{{ o.seviye }}</span></p>
+      <p>{{ o.metin }}</p>
+      <p class="note">Kaynak: {{ o.kaynak }}. Doğrulama: {{ "doğrulandı" if o.dogrulandi else "taslak, doğrulanmadı" }}.</p>
+      <p class="note">Hekim değerlendirmesi gerekir. Bu bir öneridir, karar hekime aittir.</p>
+      <form method="post" action="/doktor/kamu-vakalari/{{ kayit.hasta_no }}/karar" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <input type="hidden" name="kural_id" value="{{ o.kural_id }}">
+        <label>Kararınız
+          <select name="karar">
+            {% for anahtar, etiket in secenekler.items() %}<option value="{{ anahtar }}">{{ etiket }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>Not (isteğe bağlı)
+          <input type="text" name="not_metni" maxlength="500">
+        </label>
+        <button type="submit">Kaydet</button>
+      </form>
+    </article>
+  {% endfor %}
+
+  <h2>Yan etki ölçümleri</h2>
+  <table>
+    <tr><th>Ölçüm</th><th>Durum</th></tr>
+    {% for d in durumlar %}
+    <tr><td>{{ d.olcum_id }}</td><td>{{ d.neden }}</td></tr>
+    {% endfor %}
+  </table>
+
+  <h2>Kararlarınız</h2>
+  {% if not kararlar %}
+    <p class="muted">Bu vaka için kayıtlı kararınız yok.</p>
+  {% else %}
+    <table>
+      <tr><th>Tarih</th><th>Öneri</th><th>Karar</th><th>Not</th></tr>
+      {% for k in kararlar %}
+      <tr><td>{{ k.created_at.strftime("%d.%m.%Y %H:%M") }}</td><td>{{ k.kural_id }}</td><td>{{ secenekler.get(k.karar, k.karar) }}</td><td>{{ k.not_metni or "" }}</td></tr>
+      {% endfor %}
+    </table>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,21 @@
+{
+  "surum": "CTCAE v5.0 ve ilaç etiketi eşikleri (taslak)",
+  "durum": "Bu eşikler kaynaktan doğrulanmadı. C üyesi CTCAE v5.0 metninden ve ilaç etiketinden eşikleri doğrulayıp dogrulandi alanlarını true yapacak. Doğrulanmadan raporlarda 'taslak eşik' olarak görünür.",
+  "olcumler": [
+    {
+      "id": "QTC",
+      "alan": "qtc_ms",
+      "birim": "ms",
+      "esik": 500,
+      "karsilastirma": ">",
+      "aciklama": "QT uzaması (QTc, milisaniye)",
+      "kaynak": "CTCAE v5.0, QT uzaması bölümü (eşik doğrulanacak)",
+      "dogrulandi": false,
+      "doz_onerisi": {
+        "mevcut_mg": 80,
+        "onerilen_mg": 40,
+        "aciklama": "Etikette tanımlı doz azaltma basamağı (doğrulanacak). Bu yalnızca bir öneridir. Hekim değerlendirmesi gerekir ve hekim kararı kayda geçer."
+      }
+    }
+  ]
+}

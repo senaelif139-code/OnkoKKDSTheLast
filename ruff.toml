@@ -1,0 +1,11 @@
+target-version = "py312"
+line-length = 100
+
+[lint]
+select = ["E", "F", "I", "UP", "B"]
+# FastAPI'de Depends(...) varsayılan parametre olarak kullanılır. Bu, B008 için bilinen bir yanlış alarmdır.
+ignore = ["B008"]
+
+[lint.per-file-ignores]
+# HTML şablonu bir Python metin sabitidir. Satır uzunluğu burada HTML düzenine bağlıdır.
+"src/onkokkds/analiz/rapor.py" = ["E501"]

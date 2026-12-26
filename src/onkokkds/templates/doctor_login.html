@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Doktor girişi{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Doktor girişi</h1>
+  {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="/doktor/giris" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label>E-posta
+      <input type="email" name="email" value="{{ email or '' }}" required autocomplete="username">
+    </label>
+    <label>Parola
+      <input type="password" name="password" required autocomplete="current-password">
+    </label>
+    <button type="submit">Giriş yap</button>
+  </form>
+</section>
+{% endblock %}

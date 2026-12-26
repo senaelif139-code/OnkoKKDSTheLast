@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ patient.display_name }}{% endblock %}
+{% block content %}
+<section>
+  <p><a href="/doktor/hastalar">← Hastalar</a></p>
+  <h1>{{ patient.display_name }}</h1>
+  {% if message %}<p class="notice" role="status">{{ message }}</p>{% endif %}
+  {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+
+  <h2>Hasta erişim kodu</h2>
+  {% if code %}
+    <div class="code-box">
+      <code id="kod">{{ code }}</code>
+      <button type="button" onclick="kopyala('kod', this)">Kopyala</button>
+    </div>
+    <p class="muted">Kod yalnızca bu sayfada gösterilir. Tekrar görmek için "Kodu göster" düğmesini kullanın. Her gösterim denetim kaydına yazılır.</p>
+  {% elif has_active %}
+    <p>Aktif kod var. Son geçerlilik tarihi: {{ active_expires }}</p>
+    <form method="post" action="/doktor/hasta/{{ patient.id }}/kod-goster">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}">
+      <button type="submit">Kodu göster</button>
+    </form>
+  {% else %}
+    <p>Aktif kod yok. Yeni kod üretin.</p>
+  {% endif %}
+
+  <form method="post" action="/doktor/hasta/{{ patient.id }}/kod-yenile" onsubmit="return confirm('Yeni kod üretilecek. Eski kod hemen geçersiz olacak ve hastanın açık oturumu kapanacak. Devam edilsin mi?');">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <button type="submit" class="ghost">Yeni kod üret</button>
+  </form>
+
+  <h2>Analiz raporları</h2>
+  <p class="muted">Henüz analiz yapılmadı.</p>
+</section>
+{% endblock %}

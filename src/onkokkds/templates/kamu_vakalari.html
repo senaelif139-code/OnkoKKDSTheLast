@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Kamu vakaları{% endblock %}
+{% block content %}
+<section>
+  <p><a href="/doktor/hastalar">← Hastalar</a></p>
+  <h1>Kamu veri seti vakaları</h1>
+  <p class="caution">Bu vakalar hasta verisi değildir. Kamu veri setinin kimlikleridir. Kural önerileri yalnızca bilgi amaçlıdır. Karar hekimindir.</p>
+
+  {% if not veri_var %}
+    <p class="alert" role="alert">Kamu klinik veri seti bulunamadı. Dosyayı <code>data/raw/klinik.csv</code> olarak yerleştirin.</p>
+  {% else %}
+    <table>
+      <thead>
+        <tr><th>Vaka</th><th>Histoloji</th><th>EGFR</th><th>KRAS</th><th>ALK</th><th>Durum</th><th>Öneri</th></tr>
+      </thead>
+      <tbody>
+        {% for s in satirlar %}
+        <tr>
+          <td><a href="/doktor/kamu-vakalari/{{ s.vaka_no }}">{{ s.vaka_no }}</a></td>
+          <td>{{ s.histoloji }}</td>
+          <td>{{ s.egfr }}</td>
+          <td>{{ s.kras }}</td>
+          <td>{{ s.alk }}</td>
+          <td>{{ s.durum }}</td>
+          <td>{{ s.oneri_sayisi }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+</section>
+{% endblock %}

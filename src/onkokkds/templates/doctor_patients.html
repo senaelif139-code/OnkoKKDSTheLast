@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Hastalar{% endblock %}
+{% block content %}
+<section>
+  <div class="toolbar">
+    <h1>Hastalar</h1>
+    <form method="post" action="/doktor/cikis">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}">
+      <button type="submit" class="ghost">Çıkış yap</button>
+    </form>
+  </div>
+  <p class="muted">{{ doctor.name }} · Hasta kaydı yalnızca takma ad ile oluşturulur. Ad soyad, TC kimlik, telefon veya adres girmeyin.</p>
+
+  <h2>Yeni hasta</h2>
+  {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="/doktor/hastalar" class="inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label>Takma ad
+      <input type="text" name="display_name" value="{{ display_name or '' }}" maxlength="60" required>
+    </label>
+    <button type="submit">Hasta oluştur</button>
+  </form>
+
+  <h2>Kayıtlı hastalar</h2>
+  {% if rows %}
+  <table>
+    <thead>
+      <tr><th>Takma ad</th><th>Erişim kodu</th><th>Kodun son geçerlilik tarihi</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for row in rows %}
+      <tr>
+        <td>{{ row.name }}</td>
+        <td>{% if row.expires %}Aktif{% else %}Aktif kod yok{% endif %}</td>
+        <td>{{ row.expires or '-' }}</td>
+        <td><a href="/doktor/hasta/{{ row.id }}">Aç</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">Henüz hasta kaydı yok.</p>
+  {% endif %}
+</section>
+{% endblock %}

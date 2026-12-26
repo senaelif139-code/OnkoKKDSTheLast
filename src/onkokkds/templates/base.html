@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}OnkoKKDS{% endblock %} · OnkoKKDS</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+</head>
+<body>
+  <a class="skip" href="#icerik">İçeriğe atla</a>
+  <header class="site-header">
+    <a class="brand" href="/">OnkoKKDS</a>
+    <nav aria-label="Ana gezinme">
+      <a href="/sonuclar">Sonuçlar</a>
+      <a href="/doktor/giris">Doktor girişi</a>
+      <a href="/hasta/giris">Hasta girişi</a>
+    </nav>
+  </header>
+
+  <main id="icerik">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <p>Bu site bir TÜBİTAK 2204-A Lise Öğrencileri Araştırma Projesidir. Gerçek hasta verisi girilmez, sonuçlar gerçek hastalara uygulanmaz.</p>
+  </footer>
+
+  <script>
+    function kopyala(id, btn) {
+      var metin = document.getElementById(id).textContent.trim();
+      var eskiYazi = btn.textContent;
+      function bildir(yazi) {
+        btn.textContent = yazi;
+        setTimeout(function () { btn.textContent = eskiYazi; }, 1500);
+      }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(metin).then(
+          function () { bildir("Kopyalandı"); },
+          function () { bildir("Kopyalanamadı"); }
+        );
+      } else {
+        bildir("Kopyalanamadı");
+      }
+    }
+  </script>
+</body>
+</html>

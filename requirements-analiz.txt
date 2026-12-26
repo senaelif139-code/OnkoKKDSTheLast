@@ -1,0 +1,8 @@
+# Analiz ve demo için ek bağımlılıklar (Bölüm 3). Önce requirements.txt kurulur.
+# Sürümler sabitlenmiştir. Değiştirirken tekrar test edin.
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.10.0
+# BT işleme (analiz/goruntu.py). Gerçek görüntü ilk kez işlenirken de bu sürümler kullanılır.
+pydicom==3.0.2
+highdicom==0.29.1
