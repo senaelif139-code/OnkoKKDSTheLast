@@ -17,6 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .bt_yukleme import BtYuklemeHatasi, bt_analiz_et, yuklemeyi_kaydet
+from .config import KURULUM_KODU_MIN_LEN
 from .kamu import kamu_sonucu, vaka_bul, vaka_degerlendir
 from .models import AccessCode, BtSonucu, Doctor, HekimKarari, Patient, utcnow
 from .services import (
@@ -30,6 +31,7 @@ from .services import (
     create_patient,
     get_patient_for_doctor,
     list_patients,
+    register_doctor,
     reissue_code,
     reveal_active_code,
 )
@@ -252,6 +254,79 @@ def doctor_logout(
     check_csrf(request, csrf_field)
     request.session.clear()
     return RedirectResponse("/", status_code=303)
+
+
+# --- İlk hekim kurulumu -----------------------------------------------------
+
+SETUP_CODE_ERROR = "Kurulum kodu hatalı."
+
+
+def _kurulum_acik(request: Request, db: Session) -> bool:
+    """Sayfa yalnızca kurulum kodu yeterince uzunsa ve henüz hiç hekim yokken açıktır."""
+    kod = request.app.state.settings.kurulum_kodu or ""
+    if len(kod) < KURULUM_KODU_MIN_LEN:
+        return False
+    return db.scalar(select(Doctor.id).limit(1)) is None
+
+
+@router.get("/doktor/kurulum", response_class=HTMLResponse)
+def doctor_setup_form(request: Request, db: Session = Depends(get_db)) -> HTMLResponse:
+    if not _kurulum_acik(request, db):
+        raise HTTPException(status_code=404)
+    return render(request, "doctor_setup.html", no_store=True)
+
+
+@router.post("/doktor/kurulum", response_model=None)
+def doctor_setup(
+    request: Request,
+    kurulum_kodu: str = Form(""),
+    email: str = Form(""),
+    name: str = Form(""),
+    password: str = Form(""),
+    password_tekrar: str = Form(""),
+    csrf_field: str = Form("", alias="csrf_token"),
+    db: Session = Depends(get_db),
+) -> HTMLResponse | RedirectResponse:
+    if not _kurulum_acik(request, db):
+        raise HTTPException(status_code=404)
+    check_csrf(request, csrf_field)
+    form_ctx = {"email": email, "name": name}
+    if not request.app.state.doctor_limiter.hit(client_ip(request)):
+        return render(
+            request,
+            "doctor_setup.html",
+            {**form_ctx, "error": RATE_LIMIT_MSG},
+            status_code=429,
+            no_store=True,
+        )
+    beklenen = request.app.state.settings.kurulum_kodu.encode("utf-8")
+    if not hmac.compare_digest(beklenen, kurulum_kodu.encode("utf-8")):
+        return render(
+            request,
+            "doctor_setup.html",
+            {**form_ctx, "error": SETUP_CODE_ERROR},
+            status_code=401,
+            no_store=True,
+        )
+    if password != password_tekrar:
+        return render(
+            request,
+            "doctor_setup.html",
+            {**form_ctx, "error": "Parolalar eşleşmiyor."},
+            status_code=400,
+            no_store=True,
+        )
+    try:
+        register_doctor(db, email, name, password)
+    except DomainError as exc:
+        return render(
+            request,
+            "doctor_setup.html",
+            {**form_ctx, "error": str(exc)},
+            status_code=400,
+            no_store=True,
+        )
+    return RedirectResponse("/doktor/giris", status_code=303)
 
 
 @router.get("/doktor/hastalar", response_class=HTMLResponse)

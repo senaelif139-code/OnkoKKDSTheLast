@@ -10,6 +10,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 DEV_SECRET_KEY = "gelistirme-icin-degistirin-en-az-32-karakter"
 DEV_CODE_HMAC_KEY = "gelistirme-hmac-anahtari-en-az-32-karakter"
 MIN_SECRET_LEN = 32
+# İlk hekim kurulum sayfası bu uzunluktan kısa bir kodla açılmaz.
+KURULUM_KODU_MIN_LEN = 16
 
 
 class Settings(BaseSettings):
@@ -31,6 +33,8 @@ class Settings(BaseSettings):
     kamu_klinik_csv: str = "data/raw/klinik.csv"
     # Demo analizinin çıktı klasörü (analiz.json ve rapor.html).
     sonuc_dizini: str = "results"
+    # İlk hekim hesabını siteden açmak için kod. Boşsa ya da kısaysa kurulum sayfası kapalıdır.
+    kurulum_kodu: str = ""
 
 
 def validate_settings(settings: Settings) -> None:

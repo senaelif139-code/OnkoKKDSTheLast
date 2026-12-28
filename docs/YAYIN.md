@@ -19,6 +19,7 @@ Değişkenler:
 - `OKKDS_SECRET_KEY`
 - `OKKDS_CODE_HMAC_KEY`
 - `OKKDS_FERNET_KEY`
+- `OKKDS_KURULUM_KODU` (ilk hekim hesabını siteden açmak için. En az 16 karakter olmalı. Ekip kendisi belirler, sohbete yazılmaz. İlk hekim açıldıktan sonra sayfa kapanır, değişkeni silmek isteğe bağlıdır.)
 
 `OKKDS_ENVIRONMENT=prod` ve `OKKDS_DATABASE_URL=sqlite:////data/onkokkds.db` değerleri Dockerfile içinde zaten tanımlıdır.
 
@@ -39,9 +40,13 @@ Commit ve push işlemleri ekip kararıdır. Bu rehber onları otomatik yapmaz.
 ## 5. İlk kurulum kontrolü
 - [ ] Ana sayfa açılıyor.
 - [ ] `/robots.txt` adresi `Disallow: /` döndürüyor.
-- [ ] Hekim hesabı sunucuda açıldı. Railway'in shell özelliğinden şu komut çalıştırılır:
-      `python -m onkokkds.cli create-doctor --email ... --name "..."`.
-      Bu adım ilk kez denenirken Railway arayüzünde doğrulanmalı.
+- [ ] Hekim hesabı siteden açıldı:
+  1. Railway'de servisin Variables bölümüne `OKKDS_KURULUM_KODU` adıyla, en az 16 karakterlik bir kod ekleyin.
+  2. Railway yeniden yayınlanana kadar bekleyin (Deployments ekranında "Success" görünmeli).
+  3. Tarayıcıda `/doktor/kurulum` adresini açın.
+  4. Kurulum kodunu, hekim e-postasını, ad soyadı ve parolayı girip "Hesabı aç" düğmesine basın.
+  5. `/doktor/giris` adresinden az önce açtığınız hesapla giriş yapın.
+  Kurulum kodu ve parola sohbete, git'e ya da bir dosyaya yazılmaz.
 - [ ] Hekim girişi, takma ad oluşturma, kodu gösterme ve yenileme çalışıyor.
 - [ ] Hasta kodu ile giriş çalışıyor. Yanlış kod genel hata mesajı veriyor.
 - [ ] Yayın günlüğünde (Railway Deploy Logs) hata yok.

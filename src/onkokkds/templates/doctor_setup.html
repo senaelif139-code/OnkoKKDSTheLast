@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}İlk hekim hesabı{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>İlk hekim hesabı</h1>
+  <p>Bu sayfa yalnızca ilk hekim hesabını açmak içindir. Hesap açıldığında sayfa kapanır.</p>
+  {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="/doktor/kurulum" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label>Kurulum kodu
+      <input type="password" name="kurulum_kodu" required autocomplete="off">
+    </label>
+    <label>E-posta
+      <input type="email" name="email" value="{{ email or '' }}" required autocomplete="off">
+    </label>
+    <label>Ad soyad
+      <input type="text" name="name" value="{{ name or '' }}" required maxlength="120" autocomplete="off">
+    </label>
+    <label>Parola (en az 12 karakter)
+      <input type="password" name="password" required minlength="12" autocomplete="new-password">
+    </label>
+    <label>Parola tekrar
+      <input type="password" name="password_tekrar" required minlength="12" autocomplete="new-password">
+    </label>
+    <button type="submit">Hesabı aç</button>
+  </form>
+</section>
+{% endblock %}
