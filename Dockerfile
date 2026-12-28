@@ -9,8 +9,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-COPY requirements.txt ./
-RUN pip install -r requirements.txt
+COPY requirements.txt requirements-analiz.txt ./
+# BT yükleme ve analiz (pydicom, highdicom, numpy, scipy) yayın imajında da gerekir.
+RUN pip install -r requirements.txt -r requirements-analiz.txt
 
 COPY pyproject.toml ./
 COPY src ./src

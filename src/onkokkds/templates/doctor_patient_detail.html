@@ -29,7 +29,46 @@
     <button type="submit" class="ghost">Yeni kod üret</button>
   </form>
 
-  <h2>Analiz raporları</h2>
-  <p class="muted">Henüz analiz yapılmadı.</p>
+  <h2>BT yükleme (kamu veri seti)</h2>
+  <p class="caution">Yalnızca kamu veri setinin BT görüntüleri yüklenir. Gerçek hasta verisi yüklemeyin. Yüklenen dosyalar analizden sonra silinir, sunucuda yalnızca özet sayılar kalır.</p>
+  <form method="post" action="/doktor/hasta/{{ patient.id }}/bt-yukle" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <p>
+      <label for="bt-segment">Tümör segmentinin etiketi</label><br>
+      <input id="bt-segment" name="segment_adi" type="text" maxlength="60" required placeholder="Tumor">
+    </p>
+    <p>
+      <label for="bt-dosya">CT dilimleri ve SEG dosyası (tek zip)</label><br>
+      <input id="bt-dosya" name="dosya" type="file" accept=".zip" required>
+    </p>
+    <button type="submit">BT'yi yükle ve analiz et</button>
+  </form>
+  <p class="muted">Analiz birkaç dakika sürebilir. Sayfayı kapatmayın.</p>
+
+  <h2>BT sonuçları</h2>
+  {% if bt_sonuclari %}
+    <table>
+      <thead>
+        <tr><th>Tarih</th><th>Segment</th><th>Dilim</th><th>Piksel (mm)</th><th>Hacim (mm³)</th><th>Ortalama HU</th><th>Std HU</th><th>Entropi (bit)</th></tr>
+      </thead>
+      <tbody>
+        {% for s in bt_sonuclari %}
+        <tr>
+          <td>{{ s.tarih }}</td>
+          <td>{{ s.segment }}</td>
+          <td>{{ s.dilim }}</td>
+          <td>{{ s.piksel }}</td>
+          <td>{{ s.hacim_mm3 }}</td>
+          <td>{{ s.ortalama_hu }}</td>
+          <td>{{ s.std_hu }}</td>
+          <td>{{ s.entropi_bit }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="muted">{{ bt_sonuclari[0].not }}</p>
+  {% else %}
+    <p class="muted">Henüz BT sonucu yok.</p>
+  {% endif %}
 </section>
 {% endblock %}

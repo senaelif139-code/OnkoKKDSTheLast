@@ -48,3 +48,5 @@
 | 2026-12-22 | Çelişkiler `docs/CELISKILER.md` dosyasında listelendi. Yol haritası üç, tasarım tuvali beş madde içerir. | Karar ekibe aittir. | Ekip kararı bekleniyor |
 | 2026-12-22 | Etik taslağı `docs/ETIK_TASLAK.md`. Anket yapılırsa insan katılımcı çalışması olur ve etik izin gerekebilir. | Kamu veri analizi insan katılımcı içermez. Danışman öğretmen ve C üyesi teyit eder. | Ekip kararı bekleniyor |
 | 2026-12-22 | Rapor rakamları `results/rakamlar.md` dosyasından alınır. Raporda geçen her sayı bu tablodan gelir. | Tek sayı kaynağı tutarlılığı sağlar. | Yazılım ekibi |
+| 2026-12-28 | Hekim, hasta sayfasından kamu veri setinin BT verisini (CT dilimleri ve SEG, tek zip) yükleyebilir. Yükleme yalnızca giriş yapmış hekimdedir. Dosyalar analizden sonra silinir, yalnızca özet sayılar saklanır. | Kamu veri seti kararı (2026-12-21, tek yükleme bölümü) ile uyumludur. Gerçek hasta verisi kabul edilmez. | Yazılım ekibi, kullanıcı onayı |
+| 2026-12-28 | Doz azaltma önerisi kalır. Her öneride "Bu öneriyi yalnızca hekim kontrol etmelidir" notu gösterilir. | Ekip kararı. Yol haritası 3.6 ve yapılmayacaklar listesi buna göre güncellendi. | Ekip |

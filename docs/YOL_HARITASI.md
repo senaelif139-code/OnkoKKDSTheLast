@@ -30,7 +30,7 @@ Tarihler çağrı metnine göre ayarlanacaktır. Aşağıdaki süre tahminidir (
 - [ ] 3.3 [B] Hasta düzeyinde tablo ve EGFR gruplarına göre karşılaştırma.
 - [ ] 3.4 [B] Doğrulama modülü: AUC, güven aralığı, duyarlılık, özgüllük, karışıklık matrisi. Çıktı JSON.
 - [ ] 3.5 [A] Delta analizi. Takip verisi yoksa modül "kapsam dışı" olarak işaretlenir.
-- [ ] 3.6 [C+A] Moleküler karar kuralları (ESMO v1.4). Uyarı ve kaynak gösterimi. Doz önerisi yok.
+- [ ] 3.6 [C+A] Moleküler karar kuralları (ESMO v1.4). Uyarı ve kaynak gösterimi. Doz azaltma önerisi yalnızca yan etki eşiği aşıldığında gösterilir ve yalnızca hekim kontrol eder (karar 2026-12-21).
 - [ ] 3.7 [C+A] Yan etki izleme uyarıları (CTCAE eşikleri, etiket kuralları). Karar hekime ait.
 - [ ] 3.8 [A] Rapor üretici (HTML veya PDF). Hasta verisi içermez.
 - [ ] 3.9 [A] Web sitesindeki sonuç bölümü JSON'dan okunur. Veri seti ve sürüm bilgisi yazılır.
@@ -60,6 +60,6 @@ Tarihler çağrı metnine göre ayarlanacaktır. Aşağıdaki süre tahminidir (
 
 ## Yapılmayacaklar
 - Hasta girişi ve hasta verisi yükleme.
-- Doz önerisi veya tedavi kararı.
+- Tedavi kararı. Doz kararı hekime aittir; uygulama yalnızca doz azaltma önerisi gösterir.
 - Federated learning ve ekonomik tasarruf hesabı (en fazla rapor notu).
 - Kanıtlanmamış iddialar: "sanal biyopsi", "entropiyle ESMO uyumu" gibi.

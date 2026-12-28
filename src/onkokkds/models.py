@@ -83,3 +83,18 @@ class HekimKarari(Base):
     karar: Mapped[str] = mapped_column(String(10))  # kabul | reddet | ertele
     not_metni: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class BtSonucu(Base):
+    """Bir hastaya yüklenen BT'den çıkarılan özet sayılar. Görüntünün kendisi saklanmaz."""
+
+    __tablename__ = "bt_sonuclari"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    patient_id: Mapped[int] = mapped_column(ForeignKey("patients.id"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    segment_adi: Mapped[str] = mapped_column(String(60))
+    dilim_sayisi: Mapped[int]
+    piksel_mm: Mapped[str] = mapped_column(String(40))
+    dilim_mm: Mapped[float]
+    ozellikler_json: Mapped[str] = mapped_column(Text)

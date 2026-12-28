@@ -5,18 +5,20 @@ from __future__ import annotations
 import hmac
 import json
 import secrets
+import tempfile
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, Depends, Form, HTTPException, Request
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from .bt_yukleme import BtYuklemeHatasi, bt_analiz_et, yuklemeyi_kaydet
 from .kamu import kamu_sonucu, vaka_bul, vaka_degerlendir
-from .models import AccessCode, Doctor, HekimKarari, Patient
+from .models import AccessCode, BtSonucu, Doctor, HekimKarari, Patient, utcnow
 from .services import (
     DomainError,
     active_access_code_by_id,
@@ -161,9 +163,39 @@ def _detail_context(db: Session, patient: Patient, **extra: Any) -> dict[str, An
         "code": None,
         "message": None,
         "error": None,
+        "bt_sonuclari": _bt_rows(db, patient),
     }
     ctx.update(extra)
     return ctx
+
+
+def _bt_rows(db: Session, patient: Patient) -> list[dict[str, Any]]:
+    """Hastanın BT sonuçlarını, en yenisi önce olacak biçimde şablon satırlarına çevirir."""
+    kayitlar = db.scalars(
+        select(BtSonucu)
+        .where(BtSonucu.patient_id == patient.id)
+        .order_by(BtSonucu.created_at.desc(), BtSonucu.id.desc())
+    ).all()
+    rows: list[dict[str, Any]] = []
+    for kayit in kayitlar:
+        ozellik = json.loads(kayit.ozellikler_json)
+        birinci = ozellik.get("birinci_derece", {})
+        rows.append(
+            {
+                "tarih": fmt_date(kayit.created_at),
+                "segment": kayit.segment_adi,
+                "dilim": kayit.dilim_sayisi,
+                "piksel": kayit.piksel_mm,
+                "dilim_mm": kayit.dilim_mm,
+                "hacim_mm3": birinci.get("hacim_mm3"),
+                "ortalama_hu": birinci.get("ortalama_hu"),
+                "std_hu": birinci.get("std_hu"),
+                "entropi_bit": birinci.get("entropi_bit"),
+                "glcm": ozellik.get("glcm_2b_dilim_ortalamasi", {}),
+                "not": ozellik.get("not", ""),
+            }
+        )
+    return rows
 
 
 # --- Genel ------------------------------------------------------------------
@@ -271,17 +303,67 @@ def doctor_patient_detail(
     db: Session = Depends(get_db),
 ) -> HTMLResponse:
     patient = _owned_patient(db, doctor, patient_id)
-    message = (
-        "Hasta oluşturuldu. Kodu görmek için 'Kodu göster' düğmesini kullanın."
-        if request.query_params.get("yeni")
-        else None
-    )
+    message = None
+    if request.query_params.get("yeni"):
+        message = "Hasta oluşturuldu. Kodu görmek için 'Kodu göster' düğmesini kullanın."
+    elif request.query_params.get("bt"):
+        message = "BT analizi tamamlandı ve kaydedildi."
     return render(
         request,
         "doctor_patient_detail.html",
         _detail_context(db, patient, message=message),
         no_store=True,
     )
+
+
+@router.post("/doktor/hasta/{patient_id}/bt-yukle", response_model=None)
+def doctor_upload_bt(
+    patient_id: int,
+    request: Request,
+    dosya: UploadFile = File(...),
+    segment_adi: str = Form(""),
+    csrf_field: str = Form("", alias="csrf_token"),
+    doctor: Doctor = Depends(current_doctor),
+    db: Session = Depends(get_db),
+) -> HTMLResponse | RedirectResponse:
+    """Hekim, kamu veri setinin bir hastasının CT ve SEG dosyalarını zip olarak yükler.
+
+    Görüntü geçici klasörde işlenir, sunucuda yalnızca özet sayılar saklanır.
+    """
+    check_csrf(request, csrf_field)
+    patient = _owned_patient(db, doctor, patient_id)
+    with tempfile.TemporaryDirectory(prefix="okkds_yukle_") as gecici:
+        zip_yolu = Path(gecici) / "yukleme.zip"
+        try:
+            yuklemeyi_kaydet(dosya.file, zip_yolu)
+            sonuc = bt_analiz_et(zip_yolu, segment_adi)
+        except BtYuklemeHatasi as hata:
+            return render(
+                request,
+                "doctor_patient_detail.html",
+                _detail_context(db, patient, error=str(hata)),
+                status_code=400,
+                no_store=True,
+            )
+    kayit = BtSonucu(
+        patient_id=patient.id,
+        created_at=utcnow(),
+        segment_adi=sonuc["segment_adi"],
+        dilim_sayisi=sonuc["dilim_sayisi"],
+        piksel_mm=sonuc["piksel_mm"],
+        dilim_mm=sonuc["dilim_mm"],
+        ozellikler_json=json.dumps(sonuc["ozellikler"], ensure_ascii=False, default=float),
+    )
+    db.add(kayit)
+    audit(
+        db,
+        f"doktor:{doctor.id}",
+        "bt_yukle",
+        f"hasta:{patient.id}",
+        detail=f"dilim={sonuc['dilim_sayisi']}; segment={sonuc['segment_adi']}",
+    )
+    db.commit()
+    return RedirectResponse(f"/doktor/hasta/{patient.id}?bt=1", status_code=303)
 
 
 @router.post("/doktor/hasta/{patient_id}/kod-goster", response_class=HTMLResponse)

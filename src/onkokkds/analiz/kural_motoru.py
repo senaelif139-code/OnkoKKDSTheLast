@@ -158,7 +158,8 @@ def yan_etki_degerlendir(
                     baslik="Doz azaltma önerisi (yalnızca öneri)",
                     metin=(
                         f"Mevcut doz {doz['mevcut_mg']} mg, önerilen basamak "
-                        f"{doz['onerilen_mg']} mg. {doz['aciklama']}"
+                        f"{doz['onerilen_mg']} mg. {doz['aciklama']} "
+                        "Bu öneriyi yalnızca hekim kontrol etmelidir."
                     ),
                     kaynak=olcum["kaynak"],
                     dogrulandi=bool(olcum["dogrulandi"]),
