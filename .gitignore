@@ -13,5 +13,6 @@ data/*.db
 # Gizli anahtarlar ve yerel ayarlar
 .env
 
-# Geçici sonuçlar
-results/*.tmp
+# Analiz çıktıları Git'e eklenmez. Yayında Railway /data alanında tutulur (docs/YAYIN.md).
+results/*
+!results/.gitkeep
