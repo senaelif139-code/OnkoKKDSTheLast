@@ -49,7 +49,7 @@
   {% if bt_sonuclari %}
     <table>
       <thead>
-        <tr><th>Tarih</th><th>Segment</th><th>Dilim</th><th>Piksel (mm)</th><th>Hacim (mm³)</th><th>Ortalama HU</th><th>Std HU</th><th>Entropi (bit)</th></tr>
+        <tr><th>Tarih</th><th>Segment</th><th>Dilim</th><th>Piksel (mm)</th><th>Hacim (mm³)</th><th>Ortalama HU</th><th>Std HU</th><th>Entropi (bit)</th><th>Hasta paneli</th></tr>
       </thead>
       <tbody>
         {% for s in bt_sonuclari %}
@@ -62,6 +62,20 @@
           <td>{{ s.ortalama_hu }}</td>
           <td>{{ s.std_hu }}</td>
           <td>{{ s.entropi_bit }}</td>
+          <td>
+            <form method="post" action="/doktor/hasta/{{ patient.id }}/paylasim">
+              <input type="hidden" name="csrf_token" value="{{ csrf }}">
+              <input type="hidden" name="kaynak" value="bt">
+              <input type="hidden" name="kaynak_id" value="{{ s.id }}">
+              {% if s.paylasildi %}
+                <input type="hidden" name="islem" value="geri_al">
+                <button type="submit" class="ghost">Paylaşımı kaldır</button>
+              {% else %}
+                <input type="hidden" name="islem" value="paylas">
+                <button type="submit">Hasta paneline paylaş</button>
+              {% endif %}
+            </form>
+          </td>
         </tr>
         {% endfor %}
       </tbody>
@@ -92,7 +106,7 @@
   {% if olcumler %}
     <table>
       <thead>
-        <tr><th>Tarih</th><th>Tür</th><th>Alan</th><th>Değer</th><th>Birim</th></tr>
+        <tr><th>Tarih</th><th>Tür</th><th>Alan</th><th>Değer</th><th>Birim</th><th>Hasta paneli</th></tr>
       </thead>
       <tbody>
         {% for o in olcumler %}
@@ -102,6 +116,20 @@
           <td>{{ o.alan }}</td>
           <td>{{ o.deger }}</td>
           <td>{{ o.birim }}</td>
+          <td>
+            <form method="post" action="/doktor/hasta/{{ patient.id }}/paylasim">
+              <input type="hidden" name="csrf_token" value="{{ csrf }}">
+              <input type="hidden" name="kaynak" value="olcum">
+              <input type="hidden" name="kaynak_id" value="{{ o.id }}">
+              {% if o.paylasildi %}
+                <input type="hidden" name="islem" value="geri_al">
+                <button type="submit" class="ghost">Paylaşımı kaldır</button>
+              {% else %}
+                <input type="hidden" name="islem" value="paylas">
+                <button type="submit">Hasta paneline paylaş</button>
+              {% endif %}
+            </form>
+          </td>
         </tr>
         {% endfor %}
       </tbody>

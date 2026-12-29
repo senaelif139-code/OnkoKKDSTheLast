@@ -22,7 +22,16 @@ from .config import KURULUM_KODU_MIN_LEN
 from .kamu import kamu_sonucu, vaka_bul, vaka_degerlendir
 from .klinik_olcum import ALANLAR, TUR_ADLARI, OlcumHatasi, olcum_dogrula
 from .klinik_veri import yukle_klinik_csv
-from .models import AccessCode, BtSonucu, Doctor, HekimKarari, KlinikOlcum, Patient, utcnow
+from .models import (
+    AccessCode,
+    BtSonucu,
+    Doctor,
+    HekimKarari,
+    KlinikOlcum,
+    Patient,
+    PaylasilanSonuc,
+    utcnow,
+)
 from .services import (
     DomainError,
     active_access_code_by_id,
@@ -184,6 +193,7 @@ def _bt_rows(db: Session, patient: Patient) -> list[dict[str, Any]]:
         .order_by(BtSonucu.created_at.desc(), BtSonucu.id.desc())
     ).all()
     rows: list[dict[str, Any]] = []
+    paylasilan = _paylasilan_anahtarlar(db, patient)
     for kayit in kayitlar:
         ozellik = json.loads(kayit.ozellikler_json)
         birinci = ozellik.get("birinci_derece", {})
@@ -199,10 +209,64 @@ def _bt_rows(db: Session, patient: Patient) -> list[dict[str, Any]]:
                 "std_hu": birinci.get("std_hu"),
                 "entropi_bit": birinci.get("entropi_bit"),
                 "glcm": ozellik.get("glcm_2b_dilim_ortalamasi", {}),
+                "id": kayit.id,
+                "paylasildi": ("bt", kayit.id) in paylasilan,
                 "not": ozellik.get("not", ""),
             }
         )
     return rows
+
+
+PAYLASIM_KAYNAKLARI = {"olcum", "bt"}
+
+
+def _paylasilan_anahtarlar(db: Session, patient: Patient) -> set[tuple[str, int]]:
+    """Hekimin panele açtığı sonuçları (tür, kayıt no) çiftleri olarak döndürür."""
+    kayitlar = db.scalars(
+        select(PaylasilanSonuc).where(PaylasilanSonuc.patient_id == patient.id)
+    ).all()
+    return {(kayit.kaynak, kayit.kaynak_id) for kayit in kayitlar}
+
+
+def _hasta_paylasimlari(db: Session, patient: Patient) -> dict[str, list[dict[str, Any]]]:
+    """Hasta paneli için yalnızca hekimin paylaştığı EKG, kan ve BT sonuçlarını hazırlar."""
+    paylasilan = _paylasilan_anahtarlar(db, patient)
+    olcum_ids = [kayit_no for tur, kayit_no in paylasilan if tur == "olcum"]
+    bt_ids = [kayit_no for tur, kayit_no in paylasilan if tur == "bt"]
+    olcumler: list[dict[str, Any]] = []
+    if olcum_ids:
+        kayitlar = db.scalars(
+            select(KlinikOlcum)
+            .where(KlinikOlcum.patient_id == patient.id, KlinikOlcum.id.in_(olcum_ids))
+            .order_by(KlinikOlcum.created_at.desc(), KlinikOlcum.id.desc())
+        ).all()
+        olcumler = [
+            {
+                "tarih": fmt_date(kayit.created_at),
+                "tur": TUR_ADLARI.get(kayit.olcum_turu, kayit.olcum_turu),
+                "alan": kayit.alan,
+                "deger": kayit.deger,
+                "birim": kayit.birim,
+            }
+            for kayit in kayitlar
+        ]
+    bt: list[dict[str, Any]] = []
+    if bt_ids:
+        bt_kayitlari = db.scalars(
+            select(BtSonucu)
+            .where(BtSonucu.patient_id == patient.id, BtSonucu.id.in_(bt_ids))
+            .order_by(BtSonucu.created_at.desc(), BtSonucu.id.desc())
+        ).all()
+        for kayit in bt_kayitlari:
+            birinci = json.loads(kayit.ozellikler_json).get("birinci_derece", {})
+            bt.append(
+                {
+                    "tarih": fmt_date(kayit.created_at),
+                    "dilim": kayit.dilim_sayisi,
+                    "hacim_mm3": birinci.get("hacim_mm3"),
+                }
+            )
+    return {"olcumler": olcumler, "bt": bt}
 
 
 def _olcum_rows(db: Session, patient: Patient) -> list[dict[str, Any]]:
@@ -212,13 +276,16 @@ def _olcum_rows(db: Session, patient: Patient) -> list[dict[str, Any]]:
         .where(KlinikOlcum.patient_id == patient.id)
         .order_by(KlinikOlcum.created_at.desc(), KlinikOlcum.id.desc())
     ).all()
+    paylasilan = _paylasilan_anahtarlar(db, patient)
     return [
         {
+            "id": kayit.id,
             "tarih": fmt_date(kayit.created_at),
             "tur": TUR_ADLARI.get(kayit.olcum_turu, kayit.olcum_turu),
             "alan": kayit.alan,
             "deger": kayit.deger,
             "birim": kayit.birim,
+            "paylasildi": ("olcum", kayit.id) in paylasilan,
         }
         for kayit in kayitlar
     ]
@@ -517,6 +584,10 @@ def doctor_patient_detail(
         message = "BT analizi tamamlandı ve kaydedildi."
     elif request.query_params.get("olcum"):
         message = "Ölçüm eklendi."
+    elif request.query_params.get("paylasim") == "paylas":
+        message = "Sonuç hasta paneline eklendi."
+    elif request.query_params.get("paylasim") == "geri_al":
+        message = "Sonuç hasta panelinden kaldırıldı."
     return render(
         request,
         "doctor_patient_detail.html",
@@ -566,6 +637,55 @@ def doctor_add_olcum(
     )
     db.commit()
     return RedirectResponse(f"/doktor/hasta/{patient.id}?olcum=1", status_code=303)
+
+
+@router.post("/doktor/hasta/{patient_id}/paylasim", response_model=None)
+def doctor_share_result(
+    patient_id: int,
+    request: Request,
+    kaynak: str = Form(""),
+    kayit_no: int = Form(0, alias="kaynak_id"),
+    islem: str = Form(""),
+    csrf_field: str = Form("", alias="csrf_token"),
+    doctor: Doctor = Depends(current_doctor),
+    db: Session = Depends(get_db),
+) -> RedirectResponse:
+    check_csrf(request, csrf_field)
+    patient = _owned_patient(db, doctor, patient_id)
+    if kaynak not in PAYLASIM_KAYNAKLARI or islem not in {"paylas", "geri_al"}:
+        raise HTTPException(status_code=400, detail="Geçersiz istek.")
+    model = KlinikOlcum if kaynak == "olcum" else BtSonucu
+    kayit = db.get(model, kayit_no)
+    if kayit is None or kayit.patient_id != patient.id:
+        raise HTTPException(status_code=404, detail="Sonuç bulunamadı.")
+    mevcut = db.scalars(
+        select(PaylasilanSonuc).where(
+            PaylasilanSonuc.patient_id == patient.id,
+            PaylasilanSonuc.kaynak == kaynak,
+            PaylasilanSonuc.kaynak_id == kayit_no,
+        )
+    ).first()
+    if islem == "paylas" and mevcut is None:
+        db.add(
+            PaylasilanSonuc(
+                patient_id=patient.id,
+                doctor_id=doctor.id,
+                kaynak=kaynak,
+                kaynak_id=kayit_no,
+                created_at=utcnow(),
+            )
+        )
+    elif islem == "geri_al" and mevcut is not None:
+        db.delete(mevcut)
+    audit(
+        db,
+        f"doktor:{doctor.id}",
+        f"sonuc_{islem}",
+        f"hasta:{patient.id}",
+        detail=f"{kaynak}:{kayit_no}",
+    )
+    db.commit()
+    return RedirectResponse(f"/doktor/hasta/{patient.id}?paylasim={islem}", status_code=303)
 
 
 @router.post("/doktor/hasta/{patient_id}/bt-yukle", response_model=None)
@@ -701,12 +821,17 @@ def patient_login(
 def patient_panel(
     request: Request,
     code_row: AccessCode = Depends(current_patient),
+    db: Session = Depends(get_db),
 ) -> HTMLResponse:
     patient = code_row.patient
     return render(
         request,
         "patient_panel.html",
-        {"patient": patient, "expires": fmt_date(code_row.expires_at)},
+        {
+            "patient": patient,
+            "expires": fmt_date(code_row.expires_at),
+            "paylasimlar": _hasta_paylasimlari(db, patient),
+        },
         no_store=True,
     )
 

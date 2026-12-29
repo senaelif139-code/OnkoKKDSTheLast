@@ -12,8 +12,35 @@
   <p class="muted">Erişim kodunuz {{ expires }} tarihine kadar geçerlidir.</p>
 
   <div class="card-plain">
-    <h2>Sonuçlarım</h2>
-    <p>Henüz paylaşılmış bir sonuç yok. Hekiminiz sonuçları sizinle birlikte değerlendirebilir.</p>
+    <h2>Hekimimin paylaştığı sonuçlar</h2>
+    {% if paylasimlar.olcumler or paylasimlar.bt %}
+      <p class="muted">Bu değerleri hekiminizle birlikte değerlendirin. Bu ekran tanı koymaz ve tedavi önermez.</p>
+      {% if paylasimlar.olcumler %}
+        <h3>EKG ve kan değerleri</h3>
+        <table>
+          <thead><tr><th>Tarih</th><th>Tür</th><th>Alan</th><th>Değer</th><th>Birim</th></tr></thead>
+          <tbody>
+            {% for o in paylasimlar.olcumler %}
+            <tr><td>{{ o.tarih }}</td><td>{{ o.tur }}</td><td>{{ o.alan }}</td><td>{{ o.deger }}</td><td>{{ o.birim }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% endif %}
+      {% if paylasimlar.bt %}
+        <h3>BT görüntüsünden ölçülen değerler</h3>
+        <p class="muted">Bu değerler, hekiminizin paylaştığı BT görüntüsünden otomatik olarak ölçülmüştür.</p>
+        <table>
+          <thead><tr><th>Tarih</th><th>Dilim sayısı</th><th>Hacim (mm³)</th></tr></thead>
+          <tbody>
+            {% for s in paylasimlar.bt %}
+            <tr><td>{{ s.tarih }}</td><td>{{ s.dilim }}</td><td>{{ s.hacim_mm3 }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% endif %}
+    {% else %}
+      <p>Henüz paylaşılmış bir sonuç yok. Hekiminiz sonuçları sizinle birlikte değerlendirebilir.</p>
+    {% endif %}
   </div>
 
   <p class="note">Bu ekran tıbbi tavsiye içermez. Tedavi kararları hekiminizle birlikte verilir.</p>

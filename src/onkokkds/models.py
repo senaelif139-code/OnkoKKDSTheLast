@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, String, Text
+from sqlalchemy import Boolean, DateTime, ForeignKey, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
@@ -112,3 +112,17 @@ class KlinikOlcum(Base):
     alan: Mapped[str] = mapped_column(String(40))
     deger: Mapped[float]
     birim: Mapped[str] = mapped_column(String(12))
+
+
+class PaylasilanSonuc(Base):
+    """Hekimin bir sonucu hasta paneline açması. Kayıt yoksa sonuç hastaya gösterilmez."""
+
+    __tablename__ = "paylasilan_sonuclar"
+    __table_args__ = (UniqueConstraint("patient_id", "kaynak", "kaynak_id"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    patient_id: Mapped[int] = mapped_column(ForeignKey("patients.id"), index=True)
+    doctor_id: Mapped[int] = mapped_column(ForeignKey("doctors.id"))
+    kaynak: Mapped[str] = mapped_column(String(10))  # olcum | bt
+    kaynak_id: Mapped[int]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
