@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 
 from .bt_yukleme import BtYuklemeHatasi, bt_analiz_et, yuklemeyi_kaydet
 from .config import KURULUM_KODU_MIN_LEN
+from .hasta_bilgi import ACIL_NOT, GENEL_UYARI, KONULAR, konu_bul
 from .kamu import kamu_sonucu, vaka_bul, vaka_degerlendir
 from .klinik_olcum import ALANLAR, TUR_ADLARI, OlcumHatasi, olcum_dogrula
 from .klinik_veri import yukle_klinik_csv
@@ -832,6 +833,36 @@ def patient_panel(
             "expires": fmt_date(code_row.expires_at),
             "paylasimlar": _hasta_paylasimlari(db, patient),
         },
+        no_store=True,
+    )
+
+
+@router.get("/hasta/bilgi", response_class=HTMLResponse)
+def patient_info_index(
+    request: Request,
+    code_row: AccessCode = Depends(current_patient),
+) -> HTMLResponse:
+    return render(
+        request,
+        "hasta_bilgi_liste.html",
+        {"konular": KONULAR, "acil_not": ACIL_NOT, "genel_uyari": GENEL_UYARI},
+        no_store=True,
+    )
+
+
+@router.get("/hasta/bilgi/{slug}", response_class=HTMLResponse)
+def patient_info_topic(
+    slug: str,
+    request: Request,
+    code_row: AccessCode = Depends(current_patient),
+) -> HTMLResponse:
+    konu = konu_bul(slug)
+    if konu is None:
+        raise HTTPException(status_code=404, detail="Bilgi sayfası bulunamadı.")
+    return render(
+        request,
+        "hasta_bilgi_konu.html",
+        {"konu": konu, "acil_not": ACIL_NOT, "genel_uyari": GENEL_UYARI},
         no_store=True,
     )
 

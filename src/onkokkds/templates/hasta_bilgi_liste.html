@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Yan etki bilgileri{% endblock %}
+{% block content %}
+<section>
+  <p><a href="/hasta/panel">Panele dön</a></p>
+  <h1>Yan etki bilgileri</h1>
+  <p>Tedavi sırasında görülebilen belirtiler hakkında genel bilgiler.</p>
+  <div class="card-plain">
+    <h2>Acil durum</h2>
+    <p>{{ acil_not }}</p>
+  </div>
+  <ul>
+    {% for konu in konular %}
+    <li><a href="/hasta/bilgi/{{ konu.slug }}">{{ konu.baslik }}</a></li>
+    {% endfor %}
+  </ul>
+  <p class="note">{{ genel_uyari }}</p>
+</section>
+{% endblock %}

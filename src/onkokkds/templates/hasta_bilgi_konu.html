@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ konu.baslik }}{% endblock %}
+{% block content %}
+<section>
+  <p><a href="/hasta/bilgi">Yan etki bilgilerine dön</a></p>
+  <h1>{{ konu.baslik }}</h1>
+  <p>{{ konu.ne_demek }}</p>
+
+  <h2>Hemen hekiminize haber verin</h2>
+  <ul>
+    {% for madde in konu.hemen_haber_ver %}
+    <li>{{ madde }}</li>
+    {% endfor %}
+  </ul>
+
+  <h2>Genel bilgiler</h2>
+  <ul>
+    {% for madde in konu.genel_notlar %}
+    <li>{{ madde }}</li>
+    {% endfor %}
+  </ul>
+
+  <div class="card-plain">
+    <h2>Acil durum</h2>
+    <p>{{ acil_not }}</p>
+  </div>
+  <p class="note">{{ genel_uyari }}</p>
+</section>
+{% endblock %}
