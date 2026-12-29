@@ -19,6 +19,8 @@ KIRPMA_PAYI = 8  # tümör kutusunun etrafında bırakılan piksel
 EN_FAZLA_KARE = 12  # görselde en fazla gösterilecek tümörlü dilim
 KOLON = 4  # yan yana en fazla kare sayısı
 ARA = 2  # kareler arası boşluk (piksel)
+HEDEF_KENAR = 160  # kareler, en uzun kenarı bu civarında olacak şekilde büyütülür
+OLCEK_EN_BUYUK = 16  # büyütme katsayısının üst sınırı
 
 # Soğuk (koyu mor) → sıcak (kırmızı) → en sıcak (sarı)
 _RENK_DURAKLARI = np.array([[40, 0, 120], [240, 60, 40], [255, 240, 60]], dtype=float)
@@ -66,6 +68,11 @@ def _kare(hacim: CtHacmi, maske: np.ndarray, z: int, kutu: tuple[slice, slice]) 
     return rgb
 
 
+def _olcek(boyut: tuple[int, int]) -> int:
+    """Küçük kesitler okunsun diye en uzun kenarı HEDEF_KENAR civarına büyütme katsayısı."""
+    return min(OLCEK_EN_BUYUK, max(1, -(-HEDEF_KENAR // max(boyut))))
+
+
 def _png(rgb: np.ndarray) -> bytes:
     rgb = np.ascontiguousarray(rgb, dtype=np.uint8)
     yukseklik, genislik, _ = rgb.shape
@@ -99,6 +106,8 @@ def isi_montaji_png(hacim: CtHacmi, maske: np.ndarray) -> bytes:
 
     kutu = _birlesik_kutu(maske)
     kareler = [_kare(hacim, maske, z, kutu) for z in secim]
+    olcek = _olcek(kareler[0].shape[:2])
+    kareler = [np.repeat(np.repeat(kare, olcek, axis=0), olcek, axis=1) for kare in kareler]
     h, w = kareler[0].shape[:2]
     kolon = min(KOLON, len(kareler))
     satir_sayisi = -(-len(kareler) // kolon)

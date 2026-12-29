@@ -47,15 +47,17 @@ def test_png_gecerli_ve_boyutu_dogru():
     png = isi_montaji_png(hacim, maske)
     genislik, yukseklik, piksel = _png_coz(png)
     # Tümör kutusu 5..9 + 8 piksel pay, görüntü sınırıyla kırpılır: 0..17 → 18 piksel.
-    # Üç dilim tek satırda: 3 * 18 + 2 * 2 boşluk = 58.
-    assert (genislik, yukseklik) == (58, 18)
-    assert piksel.shape == (18, 58, 3)
+    # 18 piksellik kare, en uzun kenarı 160 olacak şekilde 9 kat büyütülür: 162 piksel.
+    # Üç dilim tek satırda: 3 * 162 + 2 * 2 boşluk = 490.
+    assert (genislik, yukseklik) == (490, 162)
+    assert piksel.shape == (162, 490, 3)
 
 
 def test_tumor_renkli_arka_plan_gri():
     hacim, maske = _ornek(1)
     _, _, piksel = _png_coz(isi_montaji_png(hacim, maske))
-    tumor_pikseli = piksel[5, 5]
+    # Kesitteki (5, 5) noktası büyütülmüş görüntüde 45..53 aralığındaki blokta yer alır.
+    tumor_pikseli = piksel[49, 49]
     arka_plan = piksel[0, 0]
     # Tümör HU 50 → renk skalasının ortası: kırmızıya yakın, gri değil.
     assert not (tumor_pikseli[0] == tumor_pikseli[1] == tumor_pikseli[2])
@@ -88,8 +90,8 @@ def test_uyumsuz_boyut_hata_verir():
 def test_cok_dilimde_en_fazla_12_kare():
     hacim, maske = _ornek(30)
     genislik, yukseklik, _ = _png_coz(isi_montaji_png(hacim, maske))
-    # 12 kare, 4 kolon, 3 satır: yükseklik 3 * 18 + 2 * 2 = 58
-    assert (genislik, yukseklik) == (4 * 18 + 3 * 2, 3 * 18 + 2 * 2)
+    # 12 kare (her biri 162 piksel), 4 kolon, 3 satır: 4 * 162 + 3 * 2 ve 3 * 162 + 2 * 2
+    assert (genislik, yukseklik) == (4 * 162 + 3 * 2, 3 * 162 + 2 * 2)
 
 
 def test_bt_analizi_gorseli_uretir(tmp_path):  # type: ignore[no-untyped-def]
@@ -101,4 +103,6 @@ def test_bt_analizi_gorseli_uretir(tmp_path):  # type: ignore[no-untyped-def]
     png = sonuc["isi_png"]
     assert png[:8] == b"\x89PNG\r\n\x1a\n"
     genislik, yukseklik, _ = _png_coz(png)
-    assert genislik > 0 and yukseklik > 0
+    # Sentetik tümör çok küçüktür (kesit 16x4 piksel); görsel yine de okunabilir boyutta olmalı.
+    assert yukseklik >= 40
+    assert genislik >= 160
