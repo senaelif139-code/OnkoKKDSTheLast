@@ -182,6 +182,7 @@ select {
 
 /* Dilim ısı tablosu: renk sınıfları (isi_gorunum.py ile eşleşir) */
 .isi td { text-align: center; font-variant-numeric: tabular-nums; }
+.isi-gorsel { display: block; max-width: 100%; height: auto; margin: 0.5rem 0; }
 .isi-0 { background: #ffffff; }
 .isi-1 { background: #fff5eb; }
 .isi-2 { background: #fee6ce; }

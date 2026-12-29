@@ -84,6 +84,10 @@
     {% if bt_sonuclari[0].isi %}
       <h3>Tümör dilimleri ısı tablosu (en son BT)</h3>
       <p class="muted">Her satır bir tümör dilimidir. Hücreler, o dilimdeki tümör vokselinin HU aralığına göre sayısını gösterir. Renk koyulaştıkça sayı artar. Bu bir sayı tablosudur, tanı değildir.</p>
+      {% if bt_sonuclari[0].gorsel %}
+        <img class="isi-gorsel" src="/doktor/bt/{{ bt_sonuclari[0].id }}/isi.png" alt="Akciğer BT dilimleri; tümör kısmı ısıya göre renkli">
+        <p class="muted">Görselde en fazla 12 tümörlü dilim, eşit aralıkla seçilmiştir. Soldan sağa, yukarıdan aşağıya dilim sırasına göre dizilmiştir.</p>
+      {% endif %}
       <table class="isi">
         <thead>
           <tr><th>Dilim</th><th>Alan (mm²)</th>{% for etiket in bt_sonuclari[0].isi.etiketler %}<th>{{ etiket }}</th>{% endfor %}</tr>

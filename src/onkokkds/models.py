@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, String, Text, UniqueConstraint
+from sqlalchemy import Boolean, DateTime, ForeignKey, LargeBinary, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
@@ -126,3 +126,16 @@ class PaylasilanSonuc(Base):
     kaynak: Mapped[str] = mapped_column(String(10))  # olcum | bt
     kaynak_id: Mapped[int]
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class BtIsiGorseli(Base):
+    """BT özetinin tümör dilimleri ısı görseli (PNG). Yalnızca ilgili hekim görebilir."""
+
+    __tablename__ = "bt_isi_gorselleri"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    bt_sonucu_id: Mapped[int] = mapped_column(
+        ForeignKey("bt_sonuclari.id"), unique=True, index=True
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    png: Mapped[bytes] = mapped_column(LargeBinary)

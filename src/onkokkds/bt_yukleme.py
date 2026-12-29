@@ -15,6 +15,7 @@ from typing import Any, BinaryIO
 import pydicom
 
 from .analiz.goruntu import ct_serisi_yukle, doku_ozellikleri, seg_maskesi_yukle
+from .analiz.isi_gorseli import isi_montaji_png
 
 MAX_YUKLEME_BAYT = 1024**3  # yüklenen zip dosyasının en fazla boyutu (1 GB)
 MAX_ACIK_BAYT = 3 * 1024**3  # zip açıldığında toplam boyut sınırı (3 GB)
@@ -113,6 +114,7 @@ def bt_analiz_et(zip_yolu: Path, segment_adi: str) -> dict[str, Any]:
             hacim = ct_serisi_yukle(klasor)
             maske = seg_maskesi_yukle(hacim, seg_yollari[0], segment_adi)
             ozellikler = doku_ozellikleri(hacim, maske)
+            isi_png = isi_montaji_png(hacim, maske)
         except ValueError as hata:
             raise BtYuklemeHatasi(str(hata)) from None
         except Exception:  # noqa: BLE001 - beklenmeyen görüntü hatası, ayrıntı gösterilmez
@@ -125,4 +127,5 @@ def bt_analiz_et(zip_yolu: Path, segment_adi: str) -> dict[str, Any]:
         "piksel_mm": f"{hacim.piksel_mm[0]:.3f} x {hacim.piksel_mm[1]:.3f}",
         "dilim_mm": float(hacim.dilim_mm),
         "ozellikler": ozellikler,
+        "isi_png": isi_png,
     }

@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -26,6 +26,7 @@ from .klinik_olcum import ALANLAR, TUR_ADLARI, OlcumHatasi, olcum_dogrula
 from .klinik_veri import yukle_klinik_csv
 from .models import (
     AccessCode,
+    BtIsiGorseli,
     BtSonucu,
     Doctor,
     HekimKarari,
@@ -196,6 +197,13 @@ def _bt_rows(db: Session, patient: Patient) -> list[dict[str, Any]]:
     ).all()
     rows: list[dict[str, Any]] = []
     paylasilan = _paylasilan_anahtarlar(db, patient)
+    gorselli = set(
+        db.scalars(
+            select(BtIsiGorseli.bt_sonucu_id).where(
+                BtIsiGorseli.bt_sonucu_id.in_([kayit.id for kayit in kayitlar])
+            )
+        ).all()
+    )
     for kayit in kayitlar:
         ozellik = json.loads(kayit.ozellikler_json)
         birinci = ozellik.get("birinci_derece", {})
@@ -214,6 +222,7 @@ def _bt_rows(db: Session, patient: Patient) -> list[dict[str, Any]]:
                 "id": kayit.id,
                 "paylasildi": ("bt", kayit.id) in paylasilan,
                 "isi": isi_tablosu_gorunumu(ozellik.get("dilim_isi")),
+                "gorsel": kayit.id in gorselli,
                 "not": ozellik.get("not", ""),
             }
         )
@@ -691,6 +700,26 @@ def doctor_share_result(
     return RedirectResponse(f"/doktor/hasta/{patient.id}?paylasim={islem}", status_code=303)
 
 
+@router.get("/doktor/bt/{bt_id}/isi.png", response_class=Response)
+def doctor_bt_heat_image(
+    bt_id: int,
+    doctor: Doctor = Depends(current_doctor),
+    db: Session = Depends(get_db),
+) -> Response:
+    kayit = db.get(BtSonucu, bt_id)
+    if kayit is None:
+        raise HTTPException(status_code=404, detail="Sonuç bulunamadı.")
+    _owned_patient(db, doctor, kayit.patient_id)
+    gorsel = db.scalars(select(BtIsiGorseli).where(BtIsiGorseli.bt_sonucu_id == bt_id)).first()
+    if gorsel is None:
+        raise HTTPException(status_code=404, detail="Görsel bulunamadı.")
+    return Response(
+        content=gorsel.png,
+        media_type="image/png",
+        headers={"Cache-Control": "no-store"},
+    )
+
+
 @router.post("/doktor/hasta/{patient_id}/bt-yukle", response_model=None)
 def doctor_upload_bt(
     patient_id: int,
@@ -730,6 +759,8 @@ def doctor_upload_bt(
         ozellikler_json=json.dumps(sonuc["ozellikler"], ensure_ascii=False, default=float),
     )
     db.add(kayit)
+    db.flush()
+    db.add(BtIsiGorseli(bt_sonucu_id=kayit.id, created_at=utcnow(), png=sonuc["isi_png"]))
     audit(
         db,
         f"doktor:{doctor.id}",
