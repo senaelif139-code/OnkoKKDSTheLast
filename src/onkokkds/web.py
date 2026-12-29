@@ -5,6 +5,7 @@ from __future__ import annotations
 import hmac
 import json
 import secrets
+import shutil
 import tempfile
 from collections.abc import Iterator
 from pathlib import Path
@@ -19,6 +20,7 @@ from sqlalchemy.orm import Session
 from .bt_yukleme import BtYuklemeHatasi, bt_analiz_et, yuklemeyi_kaydet
 from .config import KURULUM_KODU_MIN_LEN
 from .kamu import kamu_sonucu, vaka_bul, vaka_degerlendir
+from .klinik_veri import yukle_klinik_csv
 from .models import AccessCode, BtSonucu, Doctor, HekimKarari, Patient, utcnow
 from .services import (
     DomainError,
@@ -327,6 +329,114 @@ def doctor_setup(
             no_store=True,
         )
     return RedirectResponse("/doktor/giris", status_code=303)
+
+
+# --- Kamu veri ve sonuç dosyaları (yalnızca hekim) ---------------------------
+
+KAMU_DOSYA_MAX_BAYT = 5 * 1024 * 1024
+
+
+def _veri_durumu(request: Request) -> dict[str, bool]:
+    ayar = request.app.state.settings
+    return {
+        "klinik": Path(ayar.kamu_klinik_csv).is_file(),
+        "analiz": (Path(ayar.sonuc_dizini) / "analiz.json").is_file(),
+    }
+
+
+def _dosya_secildi(dosya: UploadFile | None) -> bool:
+    return dosya is not None and bool(dosya.filename)
+
+
+def _hedefe_kopyala(kaynak: Path, hedef: Path) -> None:
+    """Dosyayı önce yan dosya olarak yazar, sonra adını değiştirir. Yarım dosya kalmaz."""
+    hedef.parent.mkdir(parents=True, exist_ok=True)
+    gecici = hedef.with_name(hedef.name + ".tmp")
+    shutil.copyfile(kaynak, gecici)
+    gecici.replace(hedef)
+
+
+@router.get("/doktor/veri-yukle", response_class=HTMLResponse)
+def doctor_data_form(
+    request: Request,
+    ok: str = "",
+    doctor: Doctor = Depends(current_doctor),
+) -> HTMLResponse:
+    return render(
+        request,
+        "doctor_veri.html",
+        {"durum": _veri_durumu(request), "basarili": ok == "1"},
+        no_store=True,
+    )
+
+
+@router.post("/doktor/veri-yukle", response_model=None)
+def doctor_data_upload(
+    request: Request,
+    klinik_csv: UploadFile | None = File(None),
+    analiz_json: UploadFile | None = File(None),
+    csrf_field: str = Form("", alias="csrf_token"),
+    doctor: Doctor = Depends(current_doctor),
+    db: Session = Depends(get_db),
+) -> HTMLResponse | RedirectResponse:
+    check_csrf(request, csrf_field)
+    ayar = request.app.state.settings
+    hata: str | None = None
+    if not _dosya_secildi(klinik_csv) and not _dosya_secildi(analiz_json):
+        hata = "En az bir dosya seçin."
+
+    kopyalar: list[tuple[Path, Path]] = []
+    with tempfile.TemporaryDirectory(prefix="okkds_veri_") as gecici:
+        if hata is None and klinik_csv is not None and _dosya_secildi(klinik_csv):
+            kaynak = Path(gecici) / "klinik.csv"
+            try:
+                yuklemeyi_kaydet(klinik_csv.file, kaynak, KAMU_DOSYA_MAX_BAYT)
+                sonuc = yukle_klinik_csv(kaynak)
+            except BtYuklemeHatasi as exc:
+                hata = str(exc)
+            except (ValueError, KeyError):
+                hata = "CSV okunamadı. Dosya kamu veri setinin biçiminde olmalı."
+            else:
+                if not sonuc.kayitlar:
+                    hata = "CSV içinde geçerli vaka bulunamadı."
+                else:
+                    kopyalar.append((kaynak, Path(ayar.kamu_klinik_csv)))
+
+        if hata is None and analiz_json is not None and _dosya_secildi(analiz_json):
+            kaynak = Path(gecici) / "analiz.json"
+            try:
+                yuklemeyi_kaydet(analiz_json.file, kaynak, KAMU_DOSYA_MAX_BAYT)
+                veri = json.loads(kaynak.read_text(encoding="utf-8"))
+            except BtYuklemeHatasi as exc:
+                hata = str(exc)
+            except (OSError, ValueError):
+                hata = "analiz.json okunamadı. Dosya geçerli bir JSON olmalı."
+            else:
+                if not isinstance(veri, dict):
+                    hata = "analiz.json bir nesne içermeli."
+                else:
+                    kopyalar.append((kaynak, Path(ayar.sonuc_dizini) / "analiz.json"))
+
+        if hata is not None:
+            return render(
+                request,
+                "doctor_veri.html",
+                {"durum": _veri_durumu(request), "error": hata},
+                status_code=400,
+                no_store=True,
+            )
+        for kaynak, hedef in kopyalar:
+            _hedefe_kopyala(kaynak, hedef)
+
+    audit(
+        db,
+        f"doktor:{doctor.id}",
+        "veri_yukle",
+        "sistem",
+        detail=f"dosya_sayisi={len(kopyalar)}",
+    )
+    db.commit()
+    return RedirectResponse("/doktor/veri-yukle?ok=1", status_code=303)
 
 
 @router.get("/doktor/hastalar", response_class=HTMLResponse)

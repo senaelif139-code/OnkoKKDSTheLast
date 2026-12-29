@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Kamu veri ve sonuçlar{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Kamu veri ve sonuç dosyaları</h1>
+  <p class="muted">Bu sayfa yalnızca kamu veri setinin dosyalarını yükler. Gerçek hasta verisi yüklenmez.</p>
+  {% if basarili %}<p role="status">Dosyalar kaydedildi.</p>{% endif %}
+  {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+
+  <h2>Mevcut durum</h2>
+  <ul>
+    <li>Kamu klinik CSV dosyası: {% if durum.klinik %}yüklü{% else %}yüklü değil{% endif %}</li>
+    <li>Analiz sonucu (analiz.json): {% if durum.analiz %}yüklü{% else %}yüklü değil{% endif %}</li>
+  </ul>
+
+  <form method="post" action="/doktor/veri-yukle" enctype="multipart/form-data" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label>Kamu klinik CSV dosyası
+      <input type="file" name="klinik_csv" accept=".csv">
+    </label>
+    <label>Analiz sonucu (analiz.json)
+      <input type="file" name="analiz_json" accept=".json">
+    </label>
+    <button type="submit">Yükle</button>
+  </form>
+
+  <p><a href="/doktor/hastalar">Hastalara dön</a></p>
+</section>
+{% endblock %}

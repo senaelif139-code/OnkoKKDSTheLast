@@ -47,6 +47,12 @@ Commit ve push işlemleri ekip kararıdır. Bu rehber onları otomatik yapmaz.
   4. Kurulum kodunu, hekim e-postasını, ad soyadı ve parolayı girip "Hesabı aç" düğmesine basın.
   5. `/doktor/giris` adresinden az önce açtığınız hesapla giriş yapın.
   Kurulum kodu ve parola sohbete, git'e ya da bir dosyaya yazılmaz.
+- [ ] Kamu veri ve sonuç dosyaları siteye yüklendi:
+  1. Railway'de Variables bölümüne `OKKDS_KAMU_KLINIK_CSV` adıyla `/data/klinik.csv` değerini ekleyin.
+  2. Aynı bölüme `OKKDS_SONUC_DIZINI` adıyla `/data/sonuclar` değerini ekleyin.
+  3. Yeni yayın "Success" olunca hekim hesabıyla giriş yapın ve `/doktor/veri-yukle` adresini açın.
+  4. Kamu klinik CSV dosyasını ve analiz.json dosyasını seçip "Yükle" deyin.
+  Bu dosyalar yalnızca kamu veri setidir. Gerçek hasta verisi yüklenmez.
 - [ ] Hekim girişi, takma ad oluşturma, kodu gösterme ve yenileme çalışıyor.
 - [ ] Hasta kodu ile giriş çalışıyor. Yanlış kod genel hata mesajı veriyor.
 - [ ] Yayın günlüğünde (Railway Deploy Logs) hata yok.
