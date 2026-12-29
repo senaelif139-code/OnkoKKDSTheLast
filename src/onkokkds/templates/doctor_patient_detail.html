@@ -86,7 +86,7 @@
       <p class="muted">Her satır bir tümör dilimidir. Hücreler, o dilimdeki tümör vokselinin HU aralığına göre sayısını gösterir. Renk koyulaştıkça sayı artar. Bu bir sayı tablosudur, tanı değildir.</p>
       {% if bt_sonuclari[0].gorsel %}
         <img class="isi-gorsel" src="/doktor/bt/{{ bt_sonuclari[0].id }}/isi.png" alt="Akciğer BT dilimleri; tümör kısmı ısıya göre renkli">
-        <p class="muted">Görselde en fazla 12 tümörlü dilim, eşit aralıkla seçilmiştir. Soldan sağa, yukarıdan aşağıya dilim sırasına göre dizilmiştir.</p>
+        <p class="muted">Görselde tümörün başı, ortası ve sonundan üç dilim var. Üst satırda tam dilimler, alt satırda aynı dilimlerin tümör kısmı büyütülmüş olarak gösterilir. Gri alan dokudur, renkli alan tümördür. Renkler bu hastanın tümörü içinde göreli: koyu mor en düşük, sarı en yüksek değerdir.</p>
       {% endif %}
       <table class="isi">
         <thead>

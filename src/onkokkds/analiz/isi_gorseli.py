@@ -1,7 +1,10 @@
-"""Tümör dilimleri ısı görseli: akciğer CT dilimlerinde tümör kısmının HU değerine göre renklenmesi.
+"""Tümör dilimleri ısı görseli: tümörün başı, ortası ve sonundan dilimler, tam ve büyütülmüş.
 
 Görsel bellekte üretilir ve PNG bayt dizisi olarak döner. PNG, standart kütüphanelerle yazılır;
 yeni bir bağımlılık gerektirmez. Görselin saklanıp saklanmayacağına bu modül karar vermez.
+
+Düzen: üstteki satır tam dilimleri, alttaki satır aynı dilimlerin tümör kısmının büyütülmüş
+halini gösterir.
 """
 
 from __future__ import annotations
@@ -14,13 +17,12 @@ import numpy as np
 from .goruntu import CtHacmi
 
 AKCIGER_PENCERESI = (-1350.0, 150.0)  # W1500 L-600: akciğer dokusu için gri skala
-ISI_ARALIGI = (-100.0, 200.0)  # tümör voksellerinin renk aralığı; hastalar arasında sabit
-KIRPMA_PAYI = 8  # tümör kutusunun etrafında bırakılan piksel
-EN_FAZLA_KARE = 12  # görselde en fazla gösterilecek tümörlü dilim
-KOLON = 4  # yan yana en fazla kare sayısı
+ISI_YUZDELIKLERI = (2.0, 98.0)  # renk aralığı: bu hastanın tümör HU değerlerinin yüzdelikleri
+KARE_KENAR = 256  # her kare bu boyutlu bir kutuya sığdırılır
+OLCEK_EN_BUYUK = 64  # küçük kareler için büyütme katsayısının üst sınırı
+EN_FAZLA_DILIM = 3  # tümörün başı, ortası ve sonu
+KIRPMA_PAYI = 12  # büyütülmüş tümör kutusunun etrafındaki pay (piksel)
 ARA = 2  # kareler arası boşluk (piksel)
-HEDEF_KENAR = 160  # kareler, en uzun kenarı bu civarında olacak şekilde büyütülür
-OLCEK_EN_BUYUK = 16  # büyütme katsayısının üst sınırı
 
 # Soğuk (koyu mor) → sıcak (kırmızı) → en sıcak (sarı)
 _RENK_DURAKLARI = np.array([[40, 0, 120], [240, 60, 40], [255, 240, 60]], dtype=float)
@@ -33,15 +35,61 @@ def _gri(hu: np.ndarray) -> np.ndarray:
     return (oran * 255).astype(np.uint8)
 
 
-def _isi_rgb(hu: np.ndarray) -> np.ndarray:
-    alt, ust = ISI_ARALIGI
+def _isi_rgb(hu: np.ndarray, aralik: tuple[float, float]) -> np.ndarray:
+    alt, ust = aralik
     oran = (np.clip(hu, alt, ust) - alt) / (ust - alt)
     kanallar = [np.interp(oran, _RENK_KONUMLARI, _RENK_DURAKLARI[:, k]) for k in range(3)]
     return np.stack(kanallar, axis=-1).astype(np.uint8)
 
 
-def _birlesik_kutu(maske: np.ndarray) -> tuple[slice, slice]:
-    """Tüm dilimlerdeki tümörü kapsayan dikdörtgen; etrafına KIRPMA_PAYI kadar pay bırakır."""
+def _blok_topla(deger: np.ndarray, f: int) -> np.ndarray:
+    """Değerleri f x f bloklar halinde toplar. Kenarlar sıfırla tamamlanır."""
+    yukseklik, genislik = deger.shape[:2]
+    ph, pw = -(-yukseklik // f) * f, -(-genislik // f) * f
+    dolgu = [(0, ph - yukseklik), (0, pw - genislik)] + [(0, 0)] * (deger.ndim - 2)
+    p = np.pad(deger, dolgu)
+    return p.reshape(ph // f, f, pw // f, f, *p.shape[2:]).sum(axis=(1, 3))
+
+
+def _kare(hu: np.ndarray, tumor: np.ndarray, f: int, aralik: tuple[float, float]) -> np.ndarray:
+    """Tek dilimin RGB karesi (2B). f > 1 ise f x f bloklara indirgenir.
+
+    Blokta tümör varsa blok tümör renginin ortalamasını alır; yoksa gri dokunun ortalamasını.
+    Böylece küçük tümörler indirgemede kaybolmaz.
+    """
+    gri = np.stack([_gri(hu)] * 3, axis=-1).astype(float)
+    if f == 1:
+        isi = _isi_rgb(hu, aralik).astype(float)
+        return np.where(tumor[..., None], isi, gri).astype(np.uint8)
+    alan = _blok_topla(np.ones(hu.shape), f)
+    gri_ort = _blok_topla(gri, f) / alan[..., None]
+    tumor_say = _blok_topla(tumor.astype(float), f)
+    isi_toplam = _blok_topla(_isi_rgb(hu, aralik).astype(float) * tumor[..., None], f)
+    isi_ort = isi_toplam / np.maximum(tumor_say, 1.0)[..., None]
+    return np.where((tumor_say > 0)[..., None], isi_ort, gri_ort).astype(np.uint8)
+
+
+def _sigdir(hu: np.ndarray, tumor: np.ndarray, aralik: tuple[float, float]) -> np.ndarray:
+    """Kareyi en uzun kenarı KARE_KENAR'ı aşmayacak şekilde küçültür ya da büyütür."""
+    en_uzun = max(hu.shape)
+    if en_uzun > KARE_KENAR:
+        return _kare(hu, tumor, -(-en_uzun // KARE_KENAR), aralik)
+    k = min(OLCEK_EN_BUYUK, max(1, KARE_KENAR // en_uzun))
+    kare = _kare(hu, tumor, 1, aralik)
+    return np.repeat(np.repeat(kare, k, axis=0), k, axis=1)
+
+
+def _kutula(kare: np.ndarray) -> np.ndarray:
+    """Kareyi KARE_KENAR x KARE_KENAR siyah bir kutunun ortasına yerleştirir."""
+    h, w = kare.shape[:2]
+    tuval = np.zeros((KARE_KENAR, KARE_KENAR, 3), dtype=np.uint8)
+    y, x = (KARE_KENAR - h) // 2, (KARE_KENAR - w) // 2
+    tuval[y : y + h, x : x + w] = kare
+    return tuval
+
+
+def _tumor_kutusu(maske: np.ndarray) -> tuple[slice, slice]:
+    """Seçilen dilimlerdeki tümörü kapsayan kutu; etrafına KIRPMA_PAYI kadar pay bırakır."""
     birlesik = maske.any(axis=0)
     satirlar = np.flatnonzero(birlesik.any(axis=1))
     sutunlar = np.flatnonzero(birlesik.any(axis=0))
@@ -56,21 +104,6 @@ def _birlesik_kutu(maske: np.ndarray) -> tuple[slice, slice]:
             min(genislik, int(sutunlar[-1]) + 1 + KIRPMA_PAYI),
         ),
     )
-
-
-def _kare(hacim: CtHacmi, maske: np.ndarray, z: int, kutu: tuple[slice, slice]) -> np.ndarray:
-    satir, sutun = kutu
-    hu = hacim.hu[z][satir, sutun]
-    gri = _gri(hu)
-    rgb = np.stack([gri, gri, gri], axis=-1)
-    tumor = maske[z][satir, sutun]
-    rgb[tumor] = _isi_rgb(hu[tumor])
-    return rgb
-
-
-def _olcek(boyut: tuple[int, int]) -> int:
-    """Küçük kesitler okunsun diye en uzun kenarı HEDEF_KENAR civarına büyütme katsayısı."""
-    return min(OLCEK_EN_BUYUK, max(1, -(-HEDEF_KENAR // max(boyut))))
 
 
 def _png(rgb: np.ndarray) -> bytes:
@@ -92,31 +125,34 @@ def _png(rgb: np.ndarray) -> bytes:
 
 
 def isi_montaji_png(hacim: CtHacmi, maske: np.ndarray) -> bytes:
-    """Tümörlü dilimleri yan yana dizen ısı görselini PNG bayt dizisi olarak döner.
+    """Tümörün başı, ortası ve sonundan en fazla üç dilimi PNG olarak döner.
 
-    En fazla EN_FAZLA_KARE dilim, tümörlü dilimler arasından eşit aralıkla seçilir.
+    Üst satır tam dilimleri, alt satır tümör kısmının büyütülmüş halini gösterir.
+    Renkler bu hastanın tümör değerleri içinde göreli ayarlanır.
     """
     if maske.shape != hacim.hu.shape:
         raise ValueError("Maske ve CT boyutu eşleşmiyor.")
     tumorlu = [z for z in range(maske.shape[0]) if maske[z].any()]
     if not tumorlu:
         raise ValueError("Maske boş.")
-    konumlar = np.linspace(0, len(tumorlu) - 1, num=min(len(tumorlu), EN_FAZLA_KARE))
+    konumlar = np.linspace(0, len(tumorlu) - 1, num=min(len(tumorlu), EN_FAZLA_DILIM))
     secim = sorted({tumorlu[int(i)] for i in np.round(konumlar)})
 
-    kutu = _birlesik_kutu(maske)
-    kareler = [_kare(hacim, maske, z, kutu) for z in secim]
-    olcek = _olcek(kareler[0].shape[:2])
-    kareler = [np.repeat(np.repeat(kare, olcek, axis=0), olcek, axis=1) for kare in kareler]
-    h, w = kareler[0].shape[:2]
-    kolon = min(KOLON, len(kareler))
-    satir_sayisi = -(-len(kareler) // kolon)
+    alt, ust = np.percentile(hacim.hu[maske], ISI_YUZDELIKLERI)
+    if ust - alt < 1.0:
+        alt, ust = alt - 0.5, ust + 0.5
+    aralik = (float(alt), float(ust))
+
+    kutu = _tumor_kutusu(maske[secim])
+    tam = [_kutula(_sigdir(hacim.hu[z], maske[z], aralik)) for z in secim]
+    buyutulmus = [_kutula(_sigdir(hacim.hu[z][kutu], maske[z][kutu], aralik)) for z in secim]
+
+    kolon = len(secim)
     tuval = np.zeros(
-        (satir_sayisi * h + (satir_sayisi - 1) * ARA, kolon * w + (kolon - 1) * ARA, 3),
-        dtype=np.uint8,
+        (2 * KARE_KENAR + ARA, kolon * KARE_KENAR + (kolon - 1) * ARA, 3), dtype=np.uint8
     )
-    for i, kare in enumerate(kareler):
-        satir, sutun = divmod(i, kolon)
-        y, x = satir * (h + ARA), sutun * (w + ARA)
-        tuval[y : y + h, x : x + w] = kare
+    for sutun, (ust_kare, alt_kare) in enumerate(zip(tam, buyutulmus, strict=True)):
+        x = sutun * (KARE_KENAR + ARA)
+        tuval[:KARE_KENAR, x : x + KARE_KENAR] = ust_kare
+        tuval[KARE_KENAR + ARA :, x : x + KARE_KENAR] = alt_kare
     return _png(tuval)

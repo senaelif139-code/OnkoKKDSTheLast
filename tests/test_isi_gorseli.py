@@ -1,4 +1,4 @@
-"""Tümör dilimleri ısı görseli: PNG biçimi, boyut ve renklerin doğruluğu."""
+"""Tümör dilimleri ısı görseli: PNG biçimi, düzen, boyut ve renklerin doğruluğu."""
 
 from __future__ import annotations
 
@@ -42,34 +42,29 @@ def _ornek(dilim_sayisi: int = 3) -> tuple[CtHacmi, np.ndarray]:
     return CtHacmi(hu=hu, piksel_mm=(0.5, 0.5), dilim_mm=1.0, sop_uidler=()), maske
 
 
-def test_png_gecerli_ve_boyutu_dogru():
+def test_png_gecerli_ve_iki_satirli_duzen():
     hacim, maske = _ornek(3)
-    png = isi_montaji_png(hacim, maske)
-    genislik, yukseklik, piksel = _png_coz(png)
-    # Tümör kutusu 5..9 + 8 piksel pay, görüntü sınırıyla kırpılır: 0..17 → 18 piksel.
-    # 18 piksellik kare, en uzun kenarı 160 olacak şekilde 9 kat büyütülür: 162 piksel.
-    # Üç dilim tek satırda: 3 * 162 + 2 * 2 boşluk = 490.
-    assert (genislik, yukseklik) == (490, 162)
-    assert piksel.shape == (162, 490, 3)
+    genislik, yukseklik, piksel = _png_coz(isi_montaji_png(hacim, maske))
+    # Üç tümörlü dilim: her sütun 256 piksel, sütunlar arası 2 piksel → 3 * 256 + 2 * 2 = 772.
+    # İki satır (tam dilim ve büyütülmüş tümör): 2 * 256 + 2 = 514.
+    assert (genislik, yukseklik) == (772, 514)
+    assert piksel.shape == (514, 772, 3)
 
 
 def test_tumor_renkli_arka_plan_gri():
     hacim, maske = _ornek(1)
     _, _, piksel = _png_coz(isi_montaji_png(hacim, maske))
-    # Kesitteki (5, 5) noktası büyütülmüş görüntüde 45..53 aralığındaki blokta yer alır.
-    tumor_pikseli = piksel[49, 49]
-    arka_plan = piksel[0, 0]
-    # Tümör HU 50 → renk skalasının ortası: kırmızıya yakın, gri değil.
-    assert not (tumor_pikseli[0] == tumor_pikseli[1] == tumor_pikseli[2])
-    assert list(tumor_pikseli) == [240, 60, 40]
+    # 20x20 kesit 240 piksele büyütülür ve 256'lık kutuya 8 piksel pay ile ortalanır.
+    # Kesitteki (5, 5) noktası üst satırda 68..79 aralığındaki blokta yer alır.
+    assert list(piksel[74, 74]) == [240, 60, 40]
     # Arka plan HU -1000 → gri; üç kanal eşit.
-    assert arka_plan[0] == arka_plan[1] == arka_plan[2]
+    assert piksel[8, 8][0] == piksel[8, 8][1] == piksel[8, 8][2]
 
 
 def test_renk_ve_gri_skala_sinirlari():
-    assert list(_isi_rgb(np.array([-100.0]))[0]) == [40, 0, 120]
-    assert list(_isi_rgb(np.array([200.0]))[0]) == [255, 240, 60]
-    assert list(_isi_rgb(np.array([500.0]))[0]) == [255, 240, 60]  # aralık dışı kırpılır
+    assert list(_isi_rgb(np.array([-100.0]), (-100.0, 200.0))[0]) == [40, 0, 120]
+    assert list(_isi_rgb(np.array([200.0]), (-100.0, 200.0))[0]) == [255, 240, 60]
+    assert list(_isi_rgb(np.array([500.0]), (-100.0, 200.0))[0]) == [255, 240, 60]
     assert _gri(np.array([-1350.0]))[0] == 0
     assert _gri(np.array([150.0]))[0] == 255
 
@@ -87,11 +82,41 @@ def test_uyumsuz_boyut_hata_verir():
         isi_montaji_png(hacim, maske[:1])
 
 
-def test_cok_dilimde_en_fazla_12_kare():
+def test_cok_tumorlu_dilimde_en_fazla_uc_sutun():
     hacim, maske = _ornek(30)
     genislik, yukseklik, _ = _png_coz(isi_montaji_png(hacim, maske))
-    # 12 kare (her biri 162 piksel), 4 kolon, 3 satır: 4 * 162 + 3 * 2 ve 3 * 162 + 2 * 2
-    assert (genislik, yukseklik) == (4 * 162 + 3 * 2, 3 * 162 + 2 * 2)
+    # Tümörün başı, ortası ve sonundan üç dilim: 3 sütun, 2 satır.
+    assert (genislik, yukseklik) == (3 * 256 + 2 * 2, 2 * 256 + 2)
+
+
+def test_buyuk_dilim_bloklara_indirgenir_ve_tumor_kaybolmaz():
+    # 600x600 kesit: en uzun kenar 256'yı aştığı için 3x3 bloklara indirgenir (200 piksel).
+    hu = np.full((1, 600, 600), -1000.0)
+    hu[0, 100:102, 100:102] = 50.0  # 2x2 küçük tümör
+    maske = np.zeros((1, 600, 600), dtype=bool)
+    maske[0, 100:102, 100:102] = True
+    hacim = CtHacmi(hu=hu, piksel_mm=(0.7, 0.7), dilim_mm=1.0, sop_uidler=())
+
+    genislik, yukseklik, piksel = _png_coz(isi_montaji_png(hacim, maske))
+    assert (genislik, yukseklik) == (256, 2 * 256 + 2)
+    # 200 piksellik kare 256'da 28 piksel pay ile ortalanır. Tümör 33. blokta: 28 + 33 = 61.
+    assert list(piksel[61, 61]) == [240, 60, 40]
+    assert piksel[28, 28][0] == piksel[28, 28][1] == piksel[28, 28][2]
+
+
+def test_renkler_hastanin_tumorune_gore_ayarlanir():
+    # Tümörün sol kısmı 0 HU, sağ kısmı 100 HU: en soğuk değer mor, en sıcak değer sarı olmalı.
+    hu = np.full((1, 20, 20), -1000.0)
+    hu[0, 5:10, 5:7] = 0.0
+    hu[0, 5:10, 7:10] = 100.0
+    maske = np.zeros((1, 20, 20), dtype=bool)
+    maske[0, 5:10, 5:10] = True
+    hacim = CtHacmi(hu=hu, piksel_mm=(0.5, 0.5), dilim_mm=1.0, sop_uidler=())
+
+    _, _, piksel = _png_coz(isi_montaji_png(hacim, maske))
+    # Üst satır: native (5, 5) bloğu 68..79, native (5, 9) bloğu 116..127 aralığında.
+    assert list(piksel[74, 74]) == [40, 0, 120]
+    assert list(piksel[74, 122]) == [255, 240, 60]
 
 
 def test_bt_analizi_gorseli_uretir(tmp_path):  # type: ignore[no-untyped-def]
@@ -103,6 +128,6 @@ def test_bt_analizi_gorseli_uretir(tmp_path):  # type: ignore[no-untyped-def]
     png = sonuc["isi_png"]
     assert png[:8] == b"\x89PNG\r\n\x1a\n"
     genislik, yukseklik, _ = _png_coz(png)
-    # Sentetik tümör çok küçüktür (kesit 16x4 piksel); görsel yine de okunabilir boyutta olmalı.
-    assert yukseklik >= 40
-    assert genislik >= 160
+    # Sentetik kesit çok küçüktür (4x4 piksel); görsel yine de okunabilir boyutta büyütülür.
+    assert yukseklik == 2 * 256 + 2
+    assert genislik >= 256
