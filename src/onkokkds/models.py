@@ -98,3 +98,17 @@ class BtSonucu(Base):
     piksel_mm: Mapped[str] = mapped_column(String(40))
     dilim_mm: Mapped[float]
     ozellikler_json: Mapped[str] = mapped_column(Text)
+
+
+class KlinikOlcum(Base):
+    """Yalnızca test hastalarına girilen EKG ve kan değeri. Gerçek hasta verisi girilmez."""
+
+    __tablename__ = "klinik_olcumleri"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    patient_id: Mapped[int] = mapped_column(ForeignKey("patients.id"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    olcum_turu: Mapped[str] = mapped_column(String(10))  # ekg | kan
+    alan: Mapped[str] = mapped_column(String(40))
+    deger: Mapped[float]
+    birim: Mapped[str] = mapped_column(String(12))

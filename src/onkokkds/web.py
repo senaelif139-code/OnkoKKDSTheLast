@@ -20,8 +20,9 @@ from sqlalchemy.orm import Session
 from .bt_yukleme import BtYuklemeHatasi, bt_analiz_et, yuklemeyi_kaydet
 from .config import KURULUM_KODU_MIN_LEN
 from .kamu import kamu_sonucu, vaka_bul, vaka_degerlendir
+from .klinik_olcum import ALANLAR, TUR_ADLARI, OlcumHatasi, olcum_dogrula
 from .klinik_veri import yukle_klinik_csv
-from .models import AccessCode, BtSonucu, Doctor, HekimKarari, Patient, utcnow
+from .models import AccessCode, BtSonucu, Doctor, HekimKarari, KlinikOlcum, Patient, utcnow
 from .services import (
     DomainError,
     active_access_code_by_id,
@@ -168,6 +169,8 @@ def _detail_context(db: Session, patient: Patient, **extra: Any) -> dict[str, An
         "message": None,
         "error": None,
         "bt_sonuclari": _bt_rows(db, patient),
+        "olcum_alanlari": list(ALANLAR.keys()),
+        "olcumler": _olcum_rows(db, patient),
     }
     ctx.update(extra)
     return ctx
@@ -200,6 +203,25 @@ def _bt_rows(db: Session, patient: Patient) -> list[dict[str, Any]]:
             }
         )
     return rows
+
+
+def _olcum_rows(db: Session, patient: Patient) -> list[dict[str, Any]]:
+    """Hastanın EKG ve kan ölçümlerini, en yenisi önce olacak biçimde satırlara çevirir."""
+    kayitlar = db.scalars(
+        select(KlinikOlcum)
+        .where(KlinikOlcum.patient_id == patient.id)
+        .order_by(KlinikOlcum.created_at.desc(), KlinikOlcum.id.desc())
+    ).all()
+    return [
+        {
+            "tarih": fmt_date(kayit.created_at),
+            "tur": TUR_ADLARI.get(kayit.olcum_turu, kayit.olcum_turu),
+            "alan": kayit.alan,
+            "deger": kayit.deger,
+            "birim": kayit.birim,
+        }
+        for kayit in kayitlar
+    ]
 
 
 # --- Genel ------------------------------------------------------------------
@@ -493,12 +515,57 @@ def doctor_patient_detail(
         message = "Hasta oluşturuldu. Kodu görmek için 'Kodu göster' düğmesini kullanın."
     elif request.query_params.get("bt"):
         message = "BT analizi tamamlandı ve kaydedildi."
+    elif request.query_params.get("olcum"):
+        message = "Ölçüm eklendi."
     return render(
         request,
         "doctor_patient_detail.html",
         _detail_context(db, patient, message=message),
         no_store=True,
     )
+
+
+@router.post("/doktor/hasta/{patient_id}/olcum", response_model=None)
+def doctor_add_olcum(
+    patient_id: int,
+    request: Request,
+    alan: str = Form(""),
+    deger: str = Form(""),
+    csrf_field: str = Form("", alias="csrf_token"),
+    doctor: Doctor = Depends(current_doctor),
+    db: Session = Depends(get_db),
+) -> HTMLResponse | RedirectResponse:
+    check_csrf(request, csrf_field)
+    patient = _owned_patient(db, doctor, patient_id)
+    try:
+        temiz = olcum_dogrula(alan, deger)
+    except OlcumHatasi as exc:
+        return render(
+            request,
+            "doctor_patient_detail.html",
+            _detail_context(db, patient, olcum_error=str(exc)),
+            status_code=400,
+            no_store=True,
+        )
+    db.add(
+        KlinikOlcum(
+            patient_id=patient.id,
+            created_at=utcnow(),
+            olcum_turu=temiz.tur,
+            alan=temiz.alan,
+            deger=temiz.deger,
+            birim=temiz.birim,
+        )
+    )
+    audit(
+        db,
+        f"doktor:{doctor.id}",
+        "olcum_ekle",
+        f"hasta:{patient.id}",
+        detail=f"{temiz.tur}:{temiz.alan}",
+    )
+    db.commit()
+    return RedirectResponse(f"/doktor/hasta/{patient.id}?olcum=1", status_code=303)
 
 
 @router.post("/doktor/hasta/{patient_id}/bt-yukle", response_model=None)

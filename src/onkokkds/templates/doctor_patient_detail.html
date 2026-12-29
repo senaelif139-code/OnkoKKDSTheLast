@@ -71,4 +71,43 @@
     <p class="muted">Henüz BT sonucu yok.</p>
   {% endif %}
 </section>
+
+<section>
+  <h2>EKG ve kan değerleri (yalnızca test hastası)</h2>
+  <p class="alert" role="note">Bu alana yalnızca yapay test hastalarının değerleri girilir. Gerçek hasta verisi girilmez.</p>
+  {% if olcum_error %}<p class="alert" role="alert">{{ olcum_error }}</p>{% endif %}
+  <form method="post" action="/doktor/hasta/{{ patient.id }}/olcum" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label>Alan
+      <select name="alan" required>
+        {% for alan in olcum_alanlari %}<option value="{{ alan }}">{{ alan }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Değer
+      <input type="text" name="deger" inputmode="decimal" required autocomplete="off">
+    </label>
+    <button type="submit">Ölçümü ekle</button>
+  </form>
+
+  {% if olcumler %}
+    <table>
+      <thead>
+        <tr><th>Tarih</th><th>Tür</th><th>Alan</th><th>Değer</th><th>Birim</th></tr>
+      </thead>
+      <tbody>
+        {% for o in olcumler %}
+        <tr>
+          <td>{{ o.tarih }}</td>
+          <td>{{ o.tur }}</td>
+          <td>{{ o.alan }}</td>
+          <td>{{ o.deger }}</td>
+          <td>{{ o.birim }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">Henüz ölçüm eklenmedi.</p>
+  {% endif %}
+</section>
 {% endblock %}
