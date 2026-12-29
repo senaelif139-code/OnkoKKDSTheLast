@@ -81,6 +81,24 @@
       </tbody>
     </table>
     <p class="muted">{{ bt_sonuclari[0].not }}</p>
+    {% if bt_sonuclari[0].isi %}
+      <h3>Tümör dilimleri ısı tablosu (en son BT)</h3>
+      <p class="muted">Her satır bir tümör dilimidir. Hücreler, o dilimdeki tümör vokselinin HU aralığına göre sayısını gösterir. Renk koyulaştıkça sayı artar. Bu bir sayı tablosudur, tanı değildir.</p>
+      <table class="isi">
+        <thead>
+          <tr><th>Dilim</th><th>Alan (mm²)</th>{% for etiket in bt_sonuclari[0].isi.etiketler %}<th>{{ etiket }}</th>{% endfor %}</tr>
+        </thead>
+        <tbody>
+          {% for s in bt_sonuclari[0].isi.satirlar %}
+          <tr>
+            <td>{{ s.dilim }}</td>
+            <td>{{ s.alan_mm2 }}</td>
+            {% for h in s.hucreler %}<td class="isi-{{ h.sinif }}">{{ h.sayi }}</td>{% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
   {% else %}
     <p class="muted">Henüz BT sonucu yok.</p>
   {% endif %}

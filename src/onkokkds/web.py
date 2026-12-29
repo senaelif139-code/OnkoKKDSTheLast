@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session
 from .bt_yukleme import BtYuklemeHatasi, bt_analiz_et, yuklemeyi_kaydet
 from .config import KURULUM_KODU_MIN_LEN
 from .hasta_bilgi import ACIL_NOT, GENEL_UYARI, KONULAR, konu_bul
+from .isi_gorunum import isi_tablosu_gorunumu
 from .kamu import kamu_sonucu, vaka_bul, vaka_degerlendir
 from .klinik_olcum import ALANLAR, TUR_ADLARI, OlcumHatasi, olcum_dogrula
 from .klinik_veri import yukle_klinik_csv
@@ -212,6 +213,7 @@ def _bt_rows(db: Session, patient: Patient) -> list[dict[str, Any]]:
                 "glcm": ozellik.get("glcm_2b_dilim_ortalamasi", {}),
                 "id": kayit.id,
                 "paylasildi": ("bt", kayit.id) in paylasilan,
+                "isi": isi_tablosu_gorunumu(ozellik.get("dilim_isi")),
                 "not": ozellik.get("not", ""),
             }
         )

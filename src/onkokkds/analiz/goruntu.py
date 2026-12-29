@@ -22,6 +22,8 @@ from .ozellik import glcm_ozellikleri
 
 HU_ARALIK = (-1000.0, 400.0)
 HISTOGRAM_KUTU = 64
+# Dilim ısı tablosunun HU kutu sınırları (alt sınır dahil, üst sınır hariç; son kutu 3072'ye kadar)
+ISI_HU_SINIRLARI = (-1024, -300, -100, 0, 100, 300, 3072)
 ARALIK_TOLERANSI_MM = 0.1  # dilimler arası aralık medyandan bu kadar sapabilir
 EKSENEL_YON = (1.0, 0.0, 0.0, 0.0, 1.0, 0.0)  # ImageOrientationPatient, eksenel dilim
 
@@ -157,6 +159,30 @@ def _kutu(maske2d: np.ndarray) -> tuple[slice, slice]:
     )
 
 
+def dilim_isi_tablosu(hacim: CtHacmi, maske: np.ndarray) -> dict[str, Any]:
+    """Tümör vokselleri dilim dilim HU kutularına göre sayılır.
+
+    Yalnızca sayılar döner. Görüntü ya da hasta verisi bu tabloya girmez.
+    """
+    alt, ust = ISI_HU_SINIRLARI[0], ISI_HU_SINIRLARI[-1] - 1
+    sy, sx = hacim.piksel_mm
+    satirlar: list[dict[str, Any]] = []
+    for z in range(hacim.hu.shape[0]):
+        m2 = maske[z]
+        voksel_sayisi = int(m2.sum())
+        if voksel_sayisi == 0:
+            continue
+        sayilar, _ = np.histogram(np.clip(hacim.hu[z][m2], alt, ust), bins=ISI_HU_SINIRLARI)
+        satirlar.append(
+            {
+                "dilim": z + 1,
+                "alan_mm2": round(voksel_sayisi * sy * sx, 2),
+                "sayilar": [int(sayi) for sayi in sayilar],
+            }
+        )
+    return {"sinirlar": list(ISI_HU_SINIRLARI), "satirlar": satirlar}
+
+
 def doku_ozellikleri(hacim: CtHacmi, maske: np.ndarray) -> dict[str, Any]:
     """Tümör içi birinci derece öznitelikler ve dilim bazlı 2B GLCM.
 
@@ -211,6 +237,7 @@ def doku_ozellikleri(hacim: CtHacmi, maske: np.ndarray) -> dict[str, Any]:
         "birinci_derece": birinci,
         "glcm_2b_dilim_ortalamasi": glcm,
         "glcm_dilim_sayisi": len(glcm_listesi),
+        "dilim_isi": dilim_isi_tablosu(hacim, maske),
         "not": (
             "Öznitelikler yalnızca tümör maskesi içinde hesaplanır. Görüntü ve SEG gerçek veriyle "
             "doğrulanmadan sonuç yorumlanmaz. Radyomik özellik tanımları IBSI'ye göre "

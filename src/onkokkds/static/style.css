@@ -179,3 +179,16 @@ select {
   color: var(--muted);
   margin-left: 0.3rem;
 }
+
+/* Dilim ısı tablosu: renk sınıfları (isi_gorunum.py ile eşleşir) */
+.isi td { text-align: center; font-variant-numeric: tabular-nums; }
+.isi-0 { background: #ffffff; }
+.isi-1 { background: #fff5eb; }
+.isi-2 { background: #fee6ce; }
+.isi-3 { background: #fdd0a2; }
+.isi-4 { background: #fdae6b; }
+.isi-5 { background: #fd8d3c; }
+.isi-6 { background: #f16913; }
+.isi-7 { background: #d94801; color: #ffffff; }
+.isi-8 { background: #a63603; color: #ffffff; }
+.isi-9 { background: #7f2704; color: #ffffff; }
