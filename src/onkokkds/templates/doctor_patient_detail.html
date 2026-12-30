@@ -83,6 +83,9 @@
     <p class="muted">{{ bt_sonuclari[0].not }}</p>
     {% if bt_sonuclari[0].isi %}
       <h3>Tümör dilimleri ısı tablosu (en son BT)</h3>
+      {% if bt_sonuclari[0].isi.kucuk_dilim %}
+        <p class="alert" role="note">Bu BT dilimleri çok küçük (kenarı {{ bt_sonuclari[0].isi.en_kucuk_kenar }} piksel). Aşağıdaki görüntü ve tablo yorumlanmaz. Gerçek boyutlu bir BT ile tekrar yükleyin.</p>
+      {% endif %}
       <p class="muted">Her satır bir tümör dilimidir. Hücreler, o dilimdeki tümör vokselinin HU aralığına göre sayısını gösterir. Renk koyulaştıkça sayı artar. Bu bir sayı tablosudur, tanı değildir.</p>
       {% if bt_sonuclari[0].gorsel %}
         <img class="isi-gorsel" src="/doktor/bt/{{ bt_sonuclari[0].id }}/isi.png" alt="Akciğer BT dilimleri; tümör kısmı ısıya göre renkli">

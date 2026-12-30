@@ -9,6 +9,8 @@ from __future__ import annotations
 from typing import Any
 
 ISI_SINIF_SAYISI = 10  # 0 (boş hücre) ile 9 (en yoğun) arası
+# Bu kenardan (piksel) küçük BT dilimlerinde görüntü ve tablo yorumlanmaz; sayfada uyarı çıkar.
+KUCUK_DILIM_KENARI = 64
 
 
 def _aralik_etiketleri(sinirlar: list[int]) -> list[str]:
@@ -43,4 +45,10 @@ def isi_tablosu_gorunumu(isi: dict[str, Any] | None) -> dict[str, Any] | None:
                 "hucreler": hucreler,
             }
         )
-    return {"etiketler": _aralik_etiketleri(isi["sinirlar"]), "satirlar": satirlar}
+    kenar = isi.get("en_kucuk_kenar")
+    return {
+        "etiketler": _aralik_etiketleri(isi["sinirlar"]),
+        "satirlar": satirlar,
+        "en_kucuk_kenar": kenar,
+        "kucuk_dilim": kenar is not None and kenar < KUCUK_DILIM_KENARI,
+    }

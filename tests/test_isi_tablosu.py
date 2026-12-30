@@ -117,3 +117,55 @@ def test_eski_kayitta_isi_tablosu_olmadan_sayfa_acilir(make_app):  # type: ignor
     sayfa = doktor.get(f"/doktor/hasta/{hasta_id}")
     assert sayfa.status_code == 200
     assert "Tümör dilimleri ısı tablosu" not in sayfa.text
+
+
+def test_kucuk_dilim_uyarisi_verilir():
+    hacim, maske = _hacim_ornegi()  # 4 x 4 piksel dilimler
+    isi = dilim_isi_tablosu(hacim, maske)
+    assert isi["en_kucuk_kenar"] == 4
+    assert isi_tablosu_gorunumu(isi)["kucuk_dilim"] is True
+
+
+def test_buyuk_dilimde_uyari_verilmez():
+    hu = np.zeros((2, 512, 512))
+    maske = np.zeros((2, 512, 512), dtype=bool)
+    maske[0, 10, 10] = True
+    hacim = CtHacmi(hu=hu, piksel_mm=(0.7, 0.7), dilim_mm=2.5, sop_uidler=())
+    isi = dilim_isi_tablosu(hacim, maske)
+    assert isi_tablosu_gorunumu(isi)["kucuk_dilim"] is False
+
+
+def test_eski_kayitta_kucuk_dilim_uyarisi_yoktur():
+    isi = {
+        "sinirlar": list(ISI_HU_SINIRLARI),
+        "satirlar": [{"dilim": 1, "alan_mm2": 1.0, "sayilar": [1, 0, 0, 0, 0, 0]}],
+    }
+    assert isi_tablosu_gorunumu(isi)["kucuk_dilim"] is False
+
+
+def test_detay_sayfasinda_kucuk_dilim_uyarisi_gorunur(make_app):  # type: ignore[no-untyped-def]
+    app = make_app()
+    doktor = _doktor(app, "isi3@ornek.com")
+    hasta_id = _hasta(doktor)
+    hacim, maske = _hacim_ornegi()
+    ozellik = {
+        "birinci_derece": {"hacim_mm3": 1.0},
+        "dilim_isi": dilim_isi_tablosu(hacim, maske),
+    }
+    with app.state.session_factory() as db:
+        db.add(
+            BtSonucu(
+                patient_id=hasta_id,
+                created_at=utcnow(),
+                segment_adi="Tumor",
+                dilim_sayisi=3,
+                piksel_mm="0.500 x 0.500",
+                dilim_mm=1.0,
+                ozellikler_json=json.dumps(ozellik),
+            )
+        )
+        db.commit()
+
+    sayfa = doktor.get(f"/doktor/hasta/{hasta_id}")
+    assert "Bu BT dilimleri çok küçük" in sayfa.text
+    assert "yorumlanmaz" in sayfa.text

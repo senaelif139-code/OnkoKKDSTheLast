@@ -180,7 +180,11 @@ def dilim_isi_tablosu(hacim: CtHacmi, maske: np.ndarray) -> dict[str, Any]:
                 "sayilar": [int(sayi) for sayi in sayilar],
             }
         )
-    return {"sinirlar": list(ISI_HU_SINIRLARI), "satirlar": satirlar}
+    return {
+        "sinirlar": list(ISI_HU_SINIRLARI),
+        "satirlar": satirlar,
+        "en_kucuk_kenar": int(min(hacim.hu.shape[1], hacim.hu.shape[2])),
+    }
 
 
 def doku_ozellikleri(hacim: CtHacmi, maske: np.ndarray) -> dict[str, Any]:
