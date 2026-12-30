@@ -164,4 +164,74 @@
     <p><a href="/sonuclar/rapor">Tam HTML raporunu aç</a></p>
   {% endif %}
 </section>
+
+{% set k = karsilastirma %}
+<section>
+  <h2>Hata analizi (keşifsel)</h2>
+  <p class="caution">{{ k.not }} Bu sayılar tanı değildir.</p>
+  <p class="note">{{ k.model.dogrulama }}. n = {{ k.model.n }} (pozitif {{ k.model.pozitif }}, negatif {{ k.model.negatif }}). AUC {{ k.model.auc }}, Brier {{ k.model.brier }}.</p>
+
+  <h3>Eşik 0,5 için karışıklık matrisi</h3>
+  <table>
+    <tr><th scope="col">Gerçek durum / tahmin</th><th scope="col">Tahmin: pozitif</th><th scope="col">Tahmin: negatif</th></tr>
+    <tr><th scope="row">Gerçek pozitif</th><td>{{ k.esik_0_5.tp }} (doğru)</td><td>{{ k.esik_0_5.fn }} (kaçan)</td></tr>
+    <tr><th scope="row">Gerçek negatif</th><td>{{ k.esik_0_5.fp }} (yanlış alarm)</td><td>{{ k.esik_0_5.tn }} (doğru)</td></tr>
+  </table>
+  <p>Duyarlılık {{ k.esik_0_5.duyarlilik }}, özgüllük {{ k.esik_0_5.ozgulluk }}, pozitif tahmin değeri {{ k.esik_0_5.ppv }}, negatif tahmin değeri {{ k.esik_0_5.npv }}. Toplam hata {{ k.esik_0_5.toplam_hata }}: {{ k.esik_0_5.fp }} yanlış pozitif, {{ k.esik_0_5.fn }} yanlış negatif.</p>
+
+  <h3>Eşik seçimine duyarlılık</h3>
+  <table>
+    <tr><th>Eşik</th><th>Duyarlılık</th><th>Özgüllük</th><th>Pozitif işaretlenen</th></tr>
+    {% for e in k.esik_duyarliligi %}
+    <tr><td>{{ e.esik }}</td><td>{{ e.duyarlilik }}</td><td>{{ e.ozgulluk }}</td><td>{{ e.pozitif_isaretlenen }}</td></tr>
+    {% endfor %}
+  </table>
+
+  <h3>Alt gruplar</h3>
+  <p class="note">Alt gruplar küçük olduğu için güvenilir değildir. Yalnızca keşif amaçlıdır.</p>
+  <table>
+    <tr><th>Grup</th><th>n</th><th>Pozitif</th><th>AUC</th><th>Duyarlılık</th><th>Özgüllük</th><th>Güvenilirlik</th></tr>
+    {% for g in k.alt_gruplar %}
+    <tr><td>{{ g.grup }}</td><td>{{ g.n }}</td><td>{{ g.pozitif }}</td><td>{{ g.auc }}</td><td>{{ g.duyarlilik }}</td><td>{{ g.ozgulluk }}</td><td>{{ g.guvenilirlik or "—" }}</td></tr>
+    {% endfor %}
+  </table>
+
+  <h3>Sigara durumuna göre pozitif oranı</h3>
+  <table>
+    <tr><th>Sigara</th><th>Pozitif</th><th>n</th><th>Pozitif oranı</th></tr>
+    {% for s in k.sigara_pozitif_orani %}
+    <tr><td>{{ s.grup }}</td><td>{{ s.pozitif }}</td><td>{{ s.n }}</td><td>%{{ s.oran_yuzde }}</td></tr>
+    {% endfor %}
+  </table>
+  <p>Model büyük ölçüde sigara durumundan öğreniyor. Hiç içmeyen grupta modelin çoğu hastayı pozitif işaretliyor. Bu nedenle model tek başına klinik kullanım için yeterli değildir.</p>
+
+  <h3>Hangi değişken ne kadar katkı yapıyor</h3>
+  <table>
+    <tr><th>Model</th><th>AUC</th></tr>
+    {% for m in k.ozellik_katkisi %}
+    <tr><td>{{ m.model }}</td><td>{{ m.auc }}</td></tr>
+    {% endfor %}
+  </table>
+  <p class="note">Yalnız yaş modelinin AUC değeri 0,5'in altındadır. Bu, genç hastalarda EGFR pozitifliğinin daha sık olduğunu gösterir.</p>
+</section>
+
+<section>
+  <h2>Dış çalışmalarla karşılaştırma</h2>
+  <p class="caution">Bu tablodaki çalışmalar farklı veri, farklı değişken ve farklı doğrulama yöntemi kullanır. AUC değerleri doğrudan karşılaştırılamaz.</p>
+  <p class="note">Dört çalışmanın tam metni okundu. Diğer üç çalışmanın değerleri PubMed özetinden alındı.</p>
+  <table>
+    <tr><th>Çalışma</th><th>Girdi</th><th>n</th><th>AUC</th><th>Karşılaştırılabilirlik</th><th>Tam metin</th></tr>
+    {% for r in k.karsilastirma %}
+    <tr>
+      <td>{% if r.dogrulanan_doi %}<a href="https://doi.org/{{ r.dogrulanan_doi }}">{{ r.calisma }}</a>{% else %}{{ r.calisma }}{% endif %}{% if r.yil %} ({{ r.yil }}){% endif %}</td>
+      <td>{{ r.girdi }}</td>
+      <td>{{ r.n_vaka }}</td>
+      <td>{{ r.auc }}</td>
+      <td>{{ r.karsilastirilabilirlik }}</td>
+      <td>{{ r.tam_metin_okundu }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  <p class="note">En yakın tasarım Kohan 2025'tir: yaş, ırk, cinsiyet ve sigara ile klinik skor, dış test AUC 0,74. Bizim iç çapraz doğrulama sonucumuz (0,7232) bununla doğrudan eşitlenemez.</p>
+</section>
 {% endblock %}

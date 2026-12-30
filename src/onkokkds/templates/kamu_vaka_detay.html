@@ -19,10 +19,12 @@
     <tr><th>Sağkalım durumu</th><td>{{ kayit.durum or "eksik" }}</td></tr>
   </table>
 
-  <h2>Kural önerileri</h2>
+  <h2>Öneriler (kural ve model)</h2>
   {% if not oneriler %}
     <p class="muted">Bu vaka için eşleşen kural yok.</p>
   {% endif %}
+  <p class="muted">Evre için sistem öneri üretmez. Bu analiz grubunda (152 hasta) T evresi 107 hastada kayıtlı, 45 hastada yok. Doğrulanmış bir evre modeli de yoktur.</p>
+  <p class="no-print"><a href="/doktor/kamu-vakalari/{{ kayit.hasta_no }}/form">Yazdırılabilir hekim formunu aç</a></p>
   {% for o in oneriler %}
     <article class="oneri">
       <p><strong>{{ o.baslik }}</strong> <span class="etiket">{{ o.seviye }}</span></p>

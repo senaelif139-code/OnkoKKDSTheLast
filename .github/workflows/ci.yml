@@ -32,4 +32,7 @@ jobs:
       - name: pip-audit
         run: |
           pip install pip-audit
-          pip-audit -r requirements.txt -r requirements-analiz.txt
+          # CVE-2026-137940 (pillow 13.0.0, ImageMath): düzeltme sürümü yok. Uygulama
+          # ImageMath'i kullanmaz. Gerekçe docs/GUVENLIK_KVKK.md içinde. Yeni bir düzeltme
+          # sürümü çıkınca bu istisna kaldırılır.
+          pip-audit --ignore-vuln CVE-2026-137940 -r requirements.txt -r requirements-analiz.txt

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Hekim formu {{ kayit.hasta_no }}{% endblock %}
+{% block content %}
+<style>
+  @media print { .no-print { display: none; } }
+  .imza-satiri { margin-top: 2.5rem; }
+  .imza-satiri p { margin: 1.2rem 0; }
+  .cizgi { display: inline-block; min-width: 14rem; border-bottom: 1px solid #000; }
+</style>
+<section>
+  <p class="no-print"><a href="/doktor/kamu-vakalari/{{ kayit.hasta_no }}">← Vaka sayfasına dön</a></p>
+  <h1>Hekim değerlendirme formu: vaka {{ kayit.hasta_no }}</h1>
+  <p class="caution">Bu form bir araştırma çıktısını hekimin değerlendirmesi için hazırlar. Tanı belgesi değildir. Sistem önerileri tek başına karar için kullanılmaz.</p>
+
+  <h2>Vaka bilgisi</h2>
+  <table>
+    <tr><th>Kamu veri seti vaka no</th><td>{{ kayit.hasta_no }}</td></tr>
+    <tr><th>Histoloji</th><td>{{ kayit.histoloji or "eksik" }}</td></tr>
+    <tr><th>Yaş</th><td>{{ kayit.yas or "eksik" }}</td></tr>
+    <tr><th>Cinsiyet</th><td>{{ kayit.cinsiyet or "eksik" }}</td></tr>
+    <tr><th>Sigara durumu</th><td>{{ kayit.sigara or "eksik" }}</td></tr>
+  </table>
+
+  <h2>Öneriler ve hekim kararları</h2>
+  {% if not oneriler %}
+    <p class="muted">Bu vaka için öneri yok.</p>
+  {% endif %}
+  {% for o in oneriler %}
+    <article>
+      <p><strong>{{ o.baslik }}</strong> ({{ "doğrulandı" if o.dogrulandi else "taslak, doğrulanmadı" }})</p>
+      <p>{{ o.metin }}</p>
+      {% set karar = son_karar.get(o.kural_id) %}
+      <p>Hekim kararı: <strong>{{ secenekler.get(karar.karar, karar.karar) if karar else "henüz karar verilmedi" }}</strong>{% if karar and karar.not_metni %} · Not: {{ karar.not_metni }}{% endif %}</p>
+    </article>
+  {% endfor %}
+
+  <h2>Hekim onayı</h2>
+  <div class="imza-satiri">
+    <p>Hekimin adı soyadı: <span class="cizgi">&nbsp;</span></p>
+    <p>Unvanı: <span class="cizgi">&nbsp;</span></p>
+    <p>Tarih: <span class="cizgi">&nbsp;</span></p>
+    <p>İmza: <span class="cizgi">&nbsp;</span></p>
+  </div>
+  <p class="muted">Bu imza elektronik imza değildir. Yalnızca basılı form üzerinde hekimin onayını gösterir.</p>
+  <p class="no-print">Yazdırmak için tarayıcının yazdırma menüsünü kullanın.</p>
+</section>
+{% endblock %}

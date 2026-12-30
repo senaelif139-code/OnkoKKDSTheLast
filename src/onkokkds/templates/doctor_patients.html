@@ -10,6 +10,7 @@
     </form>
   </div>
   <p class="muted">{{ doctor.name }} · Hasta kaydı yalnızca takma ad ile oluşturulur. Ad soyad, TC kimlik, telefon veya adres girmeyin.</p>
+  {% if message %}<p class="notice" role="status">{{ message }}</p>{% endif %}
 
   <p><a href="/doktor/veri-yukle">Kamu veri ve sonuç dosyaları</a></p>
 

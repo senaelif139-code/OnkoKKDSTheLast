@@ -10,10 +10,21 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
 from cryptography.fernet import Fernet
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
-from .models import AccessCode, AuditLog, Doctor, Patient, utcnow
+from .models import (
+    AccessCode,
+    AuditLog,
+    BtIsiGorseli,
+    BtSonucu,
+    Doctor,
+    KlinikOlcum,
+    MolekulerBulgu,
+    Patient,
+    PaylasilanSonuc,
+    utcnow,
+)
 from .security import (
     DUMMY_HASH,
     generate_access_code,
@@ -177,6 +188,24 @@ def get_patient_for_doctor(db: Session, doctor: Doctor, patient_id: int) -> Pati
     return db.scalar(
         select(Patient).where(Patient.id == patient_id, Patient.doctor_id == doctor.id)
     )
+
+
+def delete_patient(db: Session, doctor: Doctor, patient: Patient) -> None:
+    """Hastayı ve ona bağlı tüm kayıtları kalıcı olarak siler.
+
+    Silinenler: erişim kodları, BT özetleri, BT ısı görselleri, EKG ve kan ölçümleri,
+    histoloji ve moleküler bulgular, hasta paneline açılan sonuçlar.
+    Denetim günlüğüne yalnızca silme olayı yazılır, hasta adı yazılmaz.
+    """
+    patient_id = patient.id
+    bt_ids = list(db.scalars(select(BtSonucu.id).where(BtSonucu.patient_id == patient_id)).all())
+    if bt_ids:
+        db.execute(delete(BtIsiGorseli).where(BtIsiGorseli.bt_sonucu_id.in_(bt_ids)))
+    for model in (BtSonucu, KlinikOlcum, MolekulerBulgu, PaylasilanSonuc, AccessCode):
+        db.execute(delete(model).where(model.patient_id == patient_id))
+    db.delete(patient)
+    audit(db, f"doktor:{doctor.id}", "hasta_sil", f"hasta:{patient_id}")
+    db.commit()
 
 
 def active_code(db: Session, patient: Patient) -> AccessCode | None:

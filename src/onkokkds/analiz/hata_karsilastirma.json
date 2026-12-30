@@ -1,0 +1,308 @@
+{
+  "surum": "2026-12-30 hata analizi ve karşılaştırma (tam metin kontrollü)",
+  "not": "Bu sayılar keşifseldir ve dış doğrulama değildir. Tanı ya da tedavi kararı için kullanılamaz.",
+  "kaynak": "hata_karisiklik_matrisi.csv, hata_esik_duyarliligi.csv, hata_alt_gruplar.csv, hata_ozellik_katkisi.csv, karsilastirma_tablosu_tam_metin.csv",
+  "model": {
+    "n": 152,
+    "pozitif": 43,
+    "negatif": 109,
+    "auc": "0,7232",
+    "brier": "0,2128",
+    "dogrulama": "5 katlı tabakalı çapraz doğrulama, tohum 42, eşik 0,5"
+  },
+  "esik_0_5": {
+    "tp": 24,
+    "fp": 28,
+    "fn": 19,
+    "tn": 81,
+    "duyarlilik": "0,558",
+    "ozgulluk": "0,743",
+    "ppv": "0,462",
+    "npv": "0,810",
+    "toplam_hata": 47
+  },
+  "esik_duyarliligi": [
+    {
+      "esik": "0,3",
+      "duyarlilik": "0,93",
+      "ozgulluk": "0,183",
+      "pozitif_isaretlenen": 129
+    },
+    {
+      "esik": "0,4",
+      "duyarlilik": "0,767",
+      "ozgulluk": "0,505",
+      "pozitif_isaretlenen": 87
+    },
+    {
+      "esik": "0,5",
+      "duyarlilik": "0,558",
+      "ozgulluk": "0,743",
+      "pozitif_isaretlenen": 52
+    },
+    {
+      "esik": "0,6",
+      "duyarlilik": "0,512",
+      "ozgulluk": "0,844",
+      "pozitif_isaretlenen": 39
+    }
+  ],
+  "alt_gruplar": [
+    {
+      "grup": "merkez: Stanford",
+      "n": 95,
+      "pozitif": 35,
+      "negatif": 60,
+      "auc": "0,667",
+      "duyarlilik": "0,657",
+      "ozgulluk": "0,6",
+      "yanlis_pozitif": 24,
+      "yanlis_negatif": 12,
+      "guvenilirlik": ""
+    },
+    {
+      "grup": "merkez: VA",
+      "n": 57,
+      "pozitif": 8,
+      "negatif": 49,
+      "auc": "0,742",
+      "duyarlilik": "0,125",
+      "ozgulluk": "0,918",
+      "yanlis_pozitif": 4,
+      "yanlis_negatif": 7,
+      "guvenilirlik": "düşük (az vaka)"
+    },
+    {
+      "grup": "cinsiyet: Female",
+      "n": 62,
+      "pozitif": 24,
+      "negatif": 38,
+      "auc": "0,657",
+      "duyarlilik": "0,75",
+      "ozgulluk": "0,447",
+      "yanlis_pozitif": 21,
+      "yanlis_negatif": 6,
+      "guvenilirlik": ""
+    },
+    {
+      "grup": "cinsiyet: Male",
+      "n": 90,
+      "pozitif": 19,
+      "negatif": 71,
+      "auc": "0,733",
+      "duyarlilik": "0,316",
+      "ozgulluk": "0,901",
+      "yanlis_pozitif": 7,
+      "yanlis_negatif": 13,
+      "guvenilirlik": ""
+    },
+    {
+      "grup": "sigara: Nonsmoker",
+      "n": 41,
+      "pozitif": 22,
+      "negatif": 19,
+      "auc": "0,523",
+      "duyarlilik": "1,0",
+      "ozgulluk": "0,053",
+      "yanlis_pozitif": 18,
+      "yanlis_negatif": 0,
+      "guvenilirlik": ""
+    },
+    {
+      "grup": "sigara: Former",
+      "n": 88,
+      "pozitif": 19,
+      "negatif": 69,
+      "auc": "0,603",
+      "duyarlilik": "0,105",
+      "ozgulluk": "0,855",
+      "yanlis_pozitif": 10,
+      "yanlis_negatif": 17,
+      "guvenilirlik": ""
+    },
+    {
+      "grup": "sigara: Current",
+      "n": 23,
+      "pozitif": 2,
+      "negatif": 21,
+      "auc": "0,321",
+      "duyarlilik": "0,0",
+      "ozgulluk": "1,0",
+      "yanlis_pozitif": 0,
+      "yanlis_negatif": 2,
+      "guvenilirlik": "düşük (az vaka)"
+    },
+    {
+      "grup": "yaş < 68",
+      "n": 72,
+      "pozitif": 19,
+      "negatif": 53,
+      "auc": "0,77",
+      "duyarlilik": "0,684",
+      "ozgulluk": "0,83",
+      "yanlis_pozitif": 9,
+      "yanlis_negatif": 6,
+      "guvenilirlik": ""
+    },
+    {
+      "grup": "yaş ≥ 68",
+      "n": 80,
+      "pozitif": 24,
+      "negatif": 56,
+      "auc": "0,643",
+      "duyarlilik": "0,458",
+      "ozgulluk": "0,661",
+      "yanlis_pozitif": 19,
+      "yanlis_negatif": 13,
+      "guvenilirlik": ""
+    }
+  ],
+  "ozellik_katkisi": [
+    {
+      "model": "tam (yaş + cinsiyet + sigara)",
+      "auc": "0,7232"
+    },
+    {
+      "model": "yalnız sigara",
+      "auc": "0,6638"
+    },
+    {
+      "model": "yalnız yaş",
+      "auc": "0,4397"
+    },
+    {
+      "model": "yalnız cinsiyet",
+      "auc": "0,5665"
+    }
+  ],
+  "sigara_pozitif_orani": [
+    {
+      "grup": "Nonsmoker",
+      "pozitif": 22,
+      "n": 41,
+      "oran_yuzde": 54
+    },
+    {
+      "grup": "Former",
+      "pozitif": 19,
+      "n": 88,
+      "oran_yuzde": 22
+    },
+    {
+      "grup": "Current",
+      "pozitif": 2,
+      "n": 23,
+      "oran_yuzde": 9
+    }
+  ],
+  "karsilastirma": [
+    {
+      "calisma": "Bu çalışma (ekip), iç çapraz doğrulama",
+      "yil": "",
+      "dergi": "",
+      "dogrulanan_doi": "",
+      "girdi": "klinik: yaş, cinsiyet, sigara (görüntü yok)",
+      "n_vaka": "152 (43 pozitif)",
+      "auc": "0,7232 (ekip analiz.json güven aralığı 0,6318–0,808)",
+      "dogrulama": "5 katlı çapraz doğrulama",
+      "karsilastirilabilirlik": "referans; yeniden hesaplandı, eşleşti",
+      "tam_metin_okundu": "ekip verisi"
+    },
+    {
+      "calisma": "Bu çalışma (ekip), Stanford'da eğitim, VA'da test",
+      "yil": "",
+      "dergi": "",
+      "dogrulanan_doi": "",
+      "girdi": "klinik: yaş, cinsiyet, sigara (görüntü yok)",
+      "n_vaka": "ekip analizi",
+      "auc": "0,7245 (ekip analiz.json)",
+      "dogrulama": "merkezler arası dış test",
+      "karsilastirilabilirlik": "referans; bu oturumda yeniden hesaplanmadı",
+      "tam_metin_okundu": "ekip verisi"
+    },
+    {
+      "calisma": "Kohan 2025, dış doğrulama",
+      "yil": "2025",
+      "dergi": "Academic Radiology",
+      "dogrulanan_doi": "10.1016/j.acra.2025.04.064",
+      "girdi": "klinik skor: yaş, ırk (Asyalı ya da değil), cinsiyet, sigara; radyomik modeller (görüntü)",
+      "n_vaka": "140 dış test (EGFR pozitif 29)",
+      "auc": "klinik skor 0,74 (0,64–0,84); radyomik modeller 0,48–0,50",
+      "dogrulama": "kendi kurumundaki 157 hastayla geliştirildi, kamu NIH veri setinde test edildi",
+      "karsilastirilabilirlik": "en yakın tasarım (aynı tür klinik değişkenler, dış test). Kamu kaynağı Bakr ve ark. 2018 (Kohan referans 33), bizim TCIA setiyle aynı kaynak görünüyor ama alt küme farklı (140 ve 152). Histoloji bildirilmiyor; ırk bizim modelde yok.",
+      "tam_metin_okundu": "evet"
+    },
+    {
+      "calisma": "Cheng 2022, GGO",
+      "yil": "2022",
+      "dergi": "European Radiology",
+      "dogrulanan_doi": "10.1007/s00330-022-08673-y",
+      "girdi": "klinik model: yaş, cinsiyet, sigara, tümör boyutu, GGO tipi (BT özellikleri); radyomik model",
+      "n_vaka": "636 GGO lezyonu (464 eğitim, 100 iç, 72 dış)",
+      "auc": "klinik model dış 0,746; radyomik dış 0,803; birleşik dış 0,811",
+      "dogrulama": "eğitim, iç ve dış doğrulama",
+      "karsilastirilabilirlik": "kısmen: yalnız GGO lezyonları; klinik modelde BT'den ölçülen tümör boyutu ve GGO tipi var",
+      "tam_metin_okundu": "evet"
+    },
+    {
+      "calisma": "Cai 2025, ≤3 cm LUAD",
+      "yil": "2025",
+      "dergi": "Annals of Medicine",
+      "dogrulanan_doi": "10.1080/07853890.2025.2607160",
+      "girdi": "klinik model: cinsiyet, sigara, CTR (BT'den ölçülen oran); radyomik; birleşik",
+      "n_vaka": "492 (394 eğitim, 98 test)",
+      "auc": "klinik model test 0,60 (0,49–0,71); radyomik 0,69; birleşik test 0,76 (0,66–0,85)",
+      "dogrulama": "rastgele bölünmüş bağımsız test kümesi",
+      "karsilastirilabilirlik": "kısmen: yalnız ≤3 cm LUAD nodülleri; klinik modelde CTR (BT özelliği) var, yaş yok",
+      "tam_metin_okundu": "evet"
+    },
+    {
+      "calisma": "Wang 2025, PET/CT",
+      "yil": "2025",
+      "dergi": "Cancer Medicine",
+      "dogrulanan_doi": "10.1002/cam4.71370",
+      "girdi": "klinik model: yalnız PET'ten ölçülen SUVmax (yedi klinik değişkenden seçildi); klinik+radyomik; klinik+radyomik+derin öğrenme",
+      "n_vaka": "218 (153 eğitim, 65 test)",
+      "auc": "klinik model test 0,599 (0,461–0,738); klinik+radyomik test 0,739 (tabloda; metinde 0,737); tam model 0,821 (0,720–0,923)",
+      "dogrulama": "rastgele %70/%30 bölme; eğitim içinde beşli çapraz doğrulama",
+      "karsilastirilabilirlik": "zayıf: 'klinik' model yalnız PET SUVmax içeriyor; yaş ve cinsiyet modele girmedi",
+      "tam_metin_okundu": "evet"
+    },
+    {
+      "calisma": "Kohan 2024, kurum içi radyogenomik",
+      "yil": "2024",
+      "dergi": "Academic Radiology",
+      "dogrulanan_doi": "10.1016/j.acra.2024.01.031",
+      "girdi": "radyomik; radyomik + klinik",
+      "n_vaka": "157",
+      "auc": "EGFR radyomik tek 0,64–0,65; radyomik + klinik 0,80–0,81",
+      "dogrulama": "çapraz doğrulama",
+      "karsilastirilabilirlik": "sınırlı; klinik tek başına değil",
+      "tam_metin_okundu": "hayır (yalnız PubMed özeti; tam metin okunmadı)"
+    },
+    {
+      "calisma": "Yang 2022, klinik ve kan belirteçleri",
+      "yil": "2022",
+      "dergi": "Frontiers in Oncology",
+      "dogrulanan_doi": "10.3389/fonc.2022.924144",
+      "girdi": "klinik ve kan belirteçleri; random forest",
+      "n_vaka": "7413",
+      "auc": "0,771 (güven aralığı 0,770–0,772)",
+      "dogrulama": "özetteki iç doğrulama ayrıntısı net değil",
+      "karsilastirilabilirlik": "karşılaştırılamaz; kan belirteçleri var, örnek çok büyük, aralık çok dar",
+      "tam_metin_okundu": "hayır (yalnız PubMed özeti; tam metin okunmadı)"
+    },
+    {
+      "calisma": "Shiri 2022, PET/CT harmonizasyonu",
+      "yil": "2022",
+      "dergi": "Computers in Biology and Medicine",
+      "dogrulanan_doi": "10.1016/j.compbiomed.2022.105230",
+      "girdi": "PET/CT radyomik özellikleri",
+      "n_vaka": "136",
+      "auc": "en iyi çok değişkenli EGFR 0,94",
+      "dogrulama": "tekrarlı %70/30 bölme; dış doğrulama yok",
+      "karsilastirilabilirlik": "karşılaştırılamaz; görüntü özellikleri",
+      "tam_metin_okundu": "hayır (yalnız PubMed özeti; tam metin okunmadı)"
+    }
+  ]
+}

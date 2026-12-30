@@ -213,4 +213,17 @@
     <p class="muted">Henüz ölçüm eklenmedi.</p>
   {% endif %}
 </section>
+
+<section>
+  <h2>Hastayı sil</h2>
+  <p class="muted">Bu işlem geri alınamaz. Hastanın erişim kodu, EKG ve kan ölçümleri, BT özetleri, ısı görselleri, histoloji ve moleküler bulguları ile hasta paneline açılan sonuçlar silinir. Denetim günlüğünde yalnızca silme olayı kalır, hasta adı yazılmaz.</p>
+  {% if sil_error %}<p class="alert" role="alert">{{ sil_error }}</p>{% endif %}
+  <form method="post" action="/doktor/hasta/{{ patient.id }}/sil" class="inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label>Silmek için hasta takma adını aynen yazın: <strong>{{ patient.display_name }}</strong>
+      <input type="text" name="onay" autocomplete="off" required>
+    </label>
+    <button type="submit" class="danger">Hastayı kalıcı olarak sil</button>
+  </form>
+</section>
 {% endblock %}

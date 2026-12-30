@@ -8,6 +8,7 @@ import secrets
 import shutil
 import tempfile
 from collections.abc import Iterator
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -54,6 +55,7 @@ from .services import (
     authenticate_access_code,
     authenticate_doctor,
     create_patient,
+    delete_patient,
     get_patient_for_doctor,
     list_patients,
     register_doctor,
@@ -359,6 +361,11 @@ def index(request: Request) -> HTMLResponse:
     return render(request, "index.html")
 
 
+@router.get("/kvkk", response_class=HTMLResponse)
+def kvkk(request: Request) -> HTMLResponse:
+    return render(request, "kvkk.html")
+
+
 @router.get("/robots.txt", response_class=PlainTextResponse)
 def robots_txt() -> PlainTextResponse:
     return PlainTextResponse("User-agent: *\nDisallow: /\n")
@@ -594,10 +601,19 @@ def doctor_patients(
     doctor: Doctor = Depends(current_doctor),
     db: Session = Depends(get_db),
 ) -> HTMLResponse:
+    message = (
+        "Hasta ve bağlı tüm kayıtları silindi." if request.query_params.get("silindi") else None
+    )
     return render(
         request,
         "doctor_patients.html",
-        {"doctor": doctor, "rows": _patient_rows(db, doctor), "error": None, "display_name": ""},
+        {
+            "doctor": doctor,
+            "rows": _patient_rows(db, doctor),
+            "error": None,
+            "display_name": "",
+            "message": message,
+        },
         no_store=True,
     )
 
@@ -654,6 +670,34 @@ def doctor_patient_detail(
         _detail_context(db, patient, message=message),
         no_store=True,
     )
+
+
+@router.post("/doktor/hasta/{patient_id}/sil", response_model=None)
+def doctor_delete_patient(
+    patient_id: int,
+    request: Request,
+    onay: str = Form(""),
+    csrf_field: str = Form("", alias="csrf_token"),
+    doctor: Doctor = Depends(current_doctor),
+    db: Session = Depends(get_db),
+) -> HTMLResponse | RedirectResponse:
+    check_csrf(request, csrf_field)
+    patient = _owned_patient(db, doctor, patient_id)
+    # Yanlış hastayı silmeyi önlemek için takma adın aynen yazılması istenir.
+    if " ".join(onay.split()) != patient.display_name:
+        return render(
+            request,
+            "doctor_patient_detail.html",
+            _detail_context(
+                db,
+                patient,
+                sil_error="Silmek için hasta takma adını aynen yazın. Hiçbir kayıt silinmedi.",
+            ),
+            status_code=400,
+            no_store=True,
+        )
+    delete_patient(db, doctor, patient)
+    return RedirectResponse("/doktor/hastalar?silindi=1", status_code=303)
 
 
 @router.post("/doktor/hasta/{patient_id}/olcum", response_model=None)
@@ -1018,9 +1062,19 @@ def _analiz_sonucu(request: Request) -> dict[str, Any] | None:
         return None
 
 
+@lru_cache(maxsize=1)
+def _hata_karsilastirma() -> dict[str, Any]:
+    """Hata analizi ve dış karşılaştırma verisi. Depoda tutulan, kamu veriden üretilmiş sayılar."""
+    return json.loads((BASE_DIR / "analiz" / "hata_karsilastirma.json").read_text(encoding="utf-8"))
+
+
 @router.get("/sonuclar", response_class=HTMLResponse)
 def sonuclar(request: Request) -> HTMLResponse:
-    return render(request, "sonuclar.html", {"analiz": _analiz_sonucu(request)})
+    return render(
+        request,
+        "sonuclar.html",
+        {"analiz": _analiz_sonucu(request), "karsilastirma": _hata_karsilastirma()},
+    )
 
 
 @router.get("/sonuclar/rapor", response_class=HTMLResponse)
@@ -1140,3 +1194,35 @@ def kamu_vaka_karar(
     audit(db, f"doktor:{doctor.id}", "hekim_karari", f"vaka:{vaka_no}", f"{kural_id}:{karar}")
     db.commit()
     return RedirectResponse(f"/doktor/kamu-vakalari/{vaka_no}?kayit=1", status_code=303)
+
+
+@router.get("/doktor/kamu-vakalari/{vaka_no}/form", response_class=HTMLResponse)
+def kamu_vaka_form(
+    vaka_no: str,
+    request: Request,
+    doctor: Doctor = Depends(current_doctor),
+    db: Session = Depends(get_db),
+) -> HTMLResponse:
+    """Yazdırılabilir hekim formu: öneriler, hekimin son kararları ve imza satırı."""
+    kayit = _kamu_vaka_or_404(request, vaka_no)
+    oneriler, _ = vaka_degerlendir(kayit)
+    kararlar = db.scalars(
+        select(HekimKarari)
+        .where(HekimKarari.doctor_id == doctor.id, HekimKarari.vaka_no == vaka_no)
+        .order_by(HekimKarari.created_at.desc())
+    )
+    son_karar: dict[str, HekimKarari] = {}
+    for karar in kararlar:
+        son_karar.setdefault(karar.kural_id, karar)
+    return render(
+        request,
+        "kamu_vaka_form.html",
+        {
+            "doctor": doctor,
+            "kayit": kayit,
+            "oneriler": oneriler,
+            "son_karar": son_karar,
+            "secenekler": KARAR_SECENEKLERI,
+        },
+        no_store=True,
+    )

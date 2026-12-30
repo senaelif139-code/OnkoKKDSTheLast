@@ -69,6 +69,7 @@ button {
   cursor: pointer;
 }
 button.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+button.danger { background: var(--alert); color: #fff; border: 1px solid var(--alert); }
 
 button:focus-visible,
 a:focus-visible,

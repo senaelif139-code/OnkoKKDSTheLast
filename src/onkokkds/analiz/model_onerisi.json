@@ -1,0 +1,1235 @@
+{
+ "surum": 1,
+ "not": "Klinik temel model, 5 katlı çapraz doğrulama ile hasta bazında dışarıda bırakılmış tahmin. Eşik 0,5, önceden sabit. Yalnızca yaş, cinsiyet ve sigara kullanır. Araştırma çıktısıdır, tanı değildir.",
+ "n": 152,
+ "pozitif": 43,
+ "negatif": 109,
+ "auc": 0.7232,
+ "esik": 0.5,
+ "duyarlilik": 0.558,
+ "ozgulluk": 0.743,
+ "karisiklik": {
+  "tp": 24,
+  "fn": 19,
+  "fp": 28,
+  "tn": 81
+ },
+ "vakalar": [
+  {
+   "hasta_no": "AMC-001",
+   "yas": 34,
+   "cinsiyet": "Male",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "AMC-002",
+   "yas": 33,
+   "cinsiyet": "Female",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "AMC-003",
+   "yas": 69,
+   "cinsiyet": "Female",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "AMC-004",
+   "yas": 80,
+   "cinsiyet": "Female",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "AMC-005",
+   "yas": 76,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "AMC-006",
+   "yas": 80,
+   "cinsiyet": "Female",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "AMC-007",
+   "yas": 56,
+   "cinsiyet": "Female",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "AMC-009",
+   "yas": 61,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "AMC-010",
+   "yas": 42,
+   "cinsiyet": "Female",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "AMC-011",
+   "yas": 66,
+   "cinsiyet": "Female",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "AMC-012",
+   "yas": 70,
+   "cinsiyet": "Female",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "AMC-013",
+   "yas": 67,
+   "cinsiyet": "Female",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "AMC-014",
+   "yas": 78,
+   "cinsiyet": "Female",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "AMC-015",
+   "yas": 58,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "AMC-016",
+   "yas": 65,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "AMC-017",
+   "yas": 67,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "AMC-018",
+   "yas": 69,
+   "cinsiyet": "Female",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "AMC-019",
+   "yas": 68,
+   "cinsiyet": "Female",
+   "sigara": "Former",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "AMC-020",
+   "yas": 61,
+   "cinsiyet": "Female",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "AMC-021",
+   "yas": 78,
+   "cinsiyet": "Female",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "AMC-022",
+   "yas": 77,
+   "cinsiyet": "Female",
+   "sigara": "Former",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "AMC-023",
+   "yas": 76,
+   "cinsiyet": "Female",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "AMC-024",
+   "yas": 67,
+   "cinsiyet": "Female",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "AMC-025",
+   "yas": 77,
+   "cinsiyet": "Female",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "AMC-026",
+   "yas": 76,
+   "cinsiyet": "Female",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "AMC-027",
+   "yas": 68,
+   "cinsiyet": "Female",
+   "sigara": "Former",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "AMC-028",
+   "yas": 64,
+   "cinsiyet": "Female",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "AMC-029",
+   "yas": 74,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "AMC-030",
+   "yas": 69,
+   "cinsiyet": "Female",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "AMC-031",
+   "yas": 66,
+   "cinsiyet": "Male",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "AMC-032",
+   "yas": 52,
+   "cinsiyet": "Female",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "AMC-034",
+   "yas": 79,
+   "cinsiyet": "Male",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "AMC-035",
+   "yas": 24,
+   "cinsiyet": "Male",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "AMC-036",
+   "yas": 45,
+   "cinsiyet": "Female",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "AMC-037",
+   "yas": 61,
+   "cinsiyet": "Female",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "AMC-038",
+   "yas": 66,
+   "cinsiyet": "Female",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "AMC-039",
+   "yas": 69,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "AMC-040",
+   "yas": 77,
+   "cinsiyet": "Female",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "AMC-041",
+   "yas": 64,
+   "cinsiyet": "Female",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "AMC-042",
+   "yas": 66,
+   "cinsiyet": "Male",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "AMC-044",
+   "yas": 67,
+   "cinsiyet": "Female",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "AMC-045",
+   "yas": 60,
+   "cinsiyet": "Female",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "AMC-046",
+   "yas": 80,
+   "cinsiyet": "Female",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "AMC-047",
+   "yas": 69,
+   "cinsiyet": "Female",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "AMC-049",
+   "yas": 75,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-003",
+   "yas": 65,
+   "cinsiyet": "Male",
+   "sigara": "Current",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-005",
+   "yas": 84,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-006",
+   "yas": 62,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-008",
+   "yas": 73,
+   "cinsiyet": "Male",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "R01-009",
+   "yas": 59,
+   "cinsiyet": "Male",
+   "sigara": "Current",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-012",
+   "yas": 70,
+   "cinsiyet": "Female",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "R01-015",
+   "yas": 74,
+   "cinsiyet": "Male",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "R01-016",
+   "yas": 64,
+   "cinsiyet": "Male",
+   "sigara": "Current",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-019",
+   "yas": 71,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-020",
+   "yas": 63,
+   "cinsiyet": "Female",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "R01-023",
+   "yas": 81,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-025",
+   "yas": 68,
+   "cinsiyet": "Male",
+   "sigara": "Current",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-026",
+   "yas": 59,
+   "cinsiyet": "Male",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "R01-028",
+   "yas": 67,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-030",
+   "yas": 86,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "R01-032",
+   "yas": 63,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-034",
+   "yas": 64,
+   "cinsiyet": "Male",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "R01-035",
+   "yas": 78,
+   "cinsiyet": "Male",
+   "sigara": "Current",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-036",
+   "yas": 43,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-037",
+   "yas": 84,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-043",
+   "yas": 81,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-044",
+   "yas": 72,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-045",
+   "yas": 66,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-047",
+   "yas": 87,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-048",
+   "yas": 77,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-050",
+   "yas": 73,
+   "cinsiyet": "Female",
+   "sigara": "Current",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-051",
+   "yas": 70,
+   "cinsiyet": "Male",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "R01-053",
+   "yas": 62,
+   "cinsiyet": "Male",
+   "sigara": "Current",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-054",
+   "yas": 56,
+   "cinsiyet": "Male",
+   "sigara": "Current",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-056",
+   "yas": 71,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-057",
+   "yas": 65,
+   "cinsiyet": "Male",
+   "sigara": "Current",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-058",
+   "yas": 63,
+   "cinsiyet": "Male",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "R01-059",
+   "yas": 67,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-060",
+   "yas": 53,
+   "cinsiyet": "Female",
+   "sigara": "Current",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-061",
+   "yas": 67,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-062",
+   "yas": 72,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-063",
+   "yas": 65,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-066",
+   "yas": 67,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-067",
+   "yas": 65,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-068",
+   "yas": 63,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-070",
+   "yas": 66,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-072",
+   "yas": 70,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-074",
+   "yas": 78,
+   "cinsiyet": "Female",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "R01-075",
+   "yas": 86,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-076",
+   "yas": 62,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-077",
+   "yas": 75,
+   "cinsiyet": "Female",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "R01-078",
+   "yas": 74,
+   "cinsiyet": "Female",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-079",
+   "yas": 85,
+   "cinsiyet": "Female",
+   "sigara": "Former",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "R01-080",
+   "yas": 71,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-081",
+   "yas": 47,
+   "cinsiyet": "Female",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "R01-082",
+   "yas": 69,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-083",
+   "yas": 68,
+   "cinsiyet": "Male",
+   "sigara": "Current",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-084",
+   "yas": 63,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-085",
+   "yas": 70,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-086",
+   "yas": 68,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-087",
+   "yas": 68,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-088",
+   "yas": 68,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-089",
+   "yas": 74,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-090",
+   "yas": 76,
+   "cinsiyet": "Female",
+   "sigara": "Current",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-091",
+   "yas": 64,
+   "cinsiyet": "Female",
+   "sigara": "Current",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-094",
+   "yas": 63,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-095",
+   "yas": 74,
+   "cinsiyet": "Male",
+   "sigara": "Current",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-096",
+   "yas": 70,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-097",
+   "yas": 70,
+   "cinsiyet": "Male",
+   "sigara": "Current",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-098",
+   "yas": 66,
+   "cinsiyet": "Female",
+   "sigara": "Current",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-099",
+   "yas": 51,
+   "cinsiyet": "Female",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "R01-100",
+   "yas": 74,
+   "cinsiyet": "Female",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "R01-103",
+   "yas": 80,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-104",
+   "yas": 76,
+   "cinsiyet": "Male",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "R01-105",
+   "yas": 81,
+   "cinsiyet": "Female",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "R01-106",
+   "yas": 63,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-109",
+   "yas": 69,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-110",
+   "yas": 59,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-112",
+   "yas": 78,
+   "cinsiyet": "Male",
+   "sigara": "Current",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-113",
+   "yas": 78,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-115",
+   "yas": 67,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-116",
+   "yas": 54,
+   "cinsiyet": "Male",
+   "sigara": "Current",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-117",
+   "yas": 65,
+   "cinsiyet": "Male",
+   "sigara": "Current",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-122",
+   "yas": 69,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-125",
+   "yas": 76,
+   "cinsiyet": "Female",
+   "sigara": "Current",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-126",
+   "yas": 65,
+   "cinsiyet": "Female",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-127",
+   "yas": 73,
+   "cinsiyet": "Male",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "R01-128",
+   "yas": 73,
+   "cinsiyet": "Female",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "R01-129",
+   "yas": 79,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-130",
+   "yas": 81,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-131",
+   "yas": 68,
+   "cinsiyet": "Female",
+   "sigara": "Former",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-132",
+   "yas": 62,
+   "cinsiyet": "Female",
+   "sigara": "Former",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-133",
+   "yas": 73,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-134",
+   "yas": 62,
+   "cinsiyet": "Male",
+   "sigara": "Current",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-136",
+   "yas": 57,
+   "cinsiyet": "Female",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "R01-137",
+   "yas": 50,
+   "cinsiyet": "Female",
+   "sigara": "Current",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-139",
+   "yas": 65,
+   "cinsiyet": "Female",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-140",
+   "yas": 46,
+   "cinsiyet": "Female",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-141",
+   "yas": 79,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-142",
+   "yas": 55,
+   "cinsiyet": "Female",
+   "sigara": "Former",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-144",
+   "yas": 80,
+   "cinsiyet": "Male",
+   "sigara": "Current",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-145",
+   "yas": 77,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-146",
+   "yas": 81,
+   "cinsiyet": "Female",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "R01-147",
+   "yas": 69,
+   "cinsiyet": "Female",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "R01-148",
+   "yas": 43,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-149",
+   "yas": 47,
+   "cinsiyet": "Female",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "R01-151",
+   "yas": 56,
+   "cinsiyet": "Female",
+   "sigara": "Nonsmoker",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "pozitif"
+  },
+  {
+   "hasta_no": "R01-152",
+   "yas": 76,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-153",
+   "yas": 74,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-154",
+   "yas": 66,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-161",
+   "yas": 52,
+   "cinsiyet": "Female",
+   "sigara": "Former",
+   "egfr_gercek": "negatif",
+   "model_tahmini": "negatif"
+  },
+  {
+   "hasta_no": "R01-162",
+   "yas": 67,
+   "cinsiyet": "Male",
+   "sigara": "Former",
+   "egfr_gercek": "pozitif",
+   "model_tahmini": "negatif"
+  }
+ ]
+}
