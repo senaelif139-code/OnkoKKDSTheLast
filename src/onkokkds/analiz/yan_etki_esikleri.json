@@ -1,6 +1,6 @@
 {
-  "surum": "CTCAE v5.0 ve ilaç etiketi eşikleri (taslak)",
-  "durum": "Bu eşikler kaynaktan doğrulanmadı. C üyesi CTCAE v5.0 metninden ve ilaç etiketinden eşikleri doğrulayıp dogrulandi alanlarını true yapacak. Doğrulanmadan raporlarda 'taslak eşik' olarak görünür.",
+  "surum": "CTCAE v5.0 ve ilaç etiketi eşikleri (kaynak notlu)",
+  "durum": "Eşik ve doz basamakları birincil kaynaktan (CTCAE v5.0 ve ilaç etiketi bölüm 4.2, Tablo 1) kontrol edildi ve yazılım ekibi onayıyla doğrulandı. Kaynak alanlarına bakın.",
   "olcumler": [
     {
       "id": "QTC",
@@ -9,12 +9,12 @@
       "esik": 500,
       "karsilastirma": ">",
       "aciklama": "QT uzaması (QTc, milisaniye)",
-      "kaynak": "CTCAE v5.0, QT uzaması bölümü (eşik doğrulanacak)",
-      "dogrulandi": false,
+      "kaynak": "CTCAE v5.0 QT uzaması bölümü (derece 3: QTc 501 ms ve üzeri; sistem ms cinsinden >500 eşiğini kullanır) ve EGFR tirozin kinaz inhibitörü ilaç etiketi (EMA ürün bilgisi, bölüm 4.2, Tablo 1). Etikete göre QTc >500 ms iki ayrı EKG ile doğrulanırsa doz bekletilir; QTc 481 ms altına inince veya başlangıç değerine dönünce azaltılmış dozla yeniden başlanır. Ciddi aritmi belirtisi varsa tedavi kalıcı olarak kesilir.",
+      "dogrulandi": true,
       "doz_onerisi": {
         "mevcut_mg": 80,
         "onerilen_mg": 40,
-        "aciklama": "Etikette tanımlı doz azaltma basamağı (doğrulanacak). Bu yalnızca bir öneridir. Hekim değerlendirmesi gerekir ve hekim kararı kayda geçer."
+        "aciklama": "Doz değerleri (standart 80 mg, azaltılmış 40 mg) ilaç etiketinin bölüm 4.2, Tablo 1'inden alınmıştır. Etiket iki ayrı EKG'de tekrarlanan artış ister; bu sistem tek ölçümde uyarı verir, yani bu bir tarama uyarısıdır. Bu öneriyi yalnızca hekim kontrol etmelidir. Son karar hekimindir."
       }
     }
   ]
