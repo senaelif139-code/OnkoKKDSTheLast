@@ -114,6 +114,18 @@ class KlinikOlcum(Base):
     birim: Mapped[str] = mapped_column(String(12))
 
 
+class MolekulerBulgu(Base):
+    """Hekimin girdiği histoloji ve moleküler bulgu. Yalnızca test hastası; tanı değildir."""
+
+    __tablename__ = "molekuler_bulgular"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    patient_id: Mapped[int] = mapped_column(ForeignKey("patients.id"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    alan: Mapped[str] = mapped_column(String(20))  # Histoloji | EGFR | ALK | KRAS
+    deger: Mapped[str] = mapped_column(String(30))
+
+
 class PaylasilanSonuc(Base):
     """Hekimin bir sonucu hasta paneline açması. Kayıt yoksa sonuç hastaya gösterilmez."""
 

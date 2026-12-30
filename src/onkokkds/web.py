@@ -22,7 +22,7 @@ from .config import KURULUM_KODU_MIN_LEN
 from .hasta_bilgi import ACIL_NOT, GENEL_UYARI, KONULAR, konu_bul
 from .isi_gorunum import isi_tablosu_gorunumu
 from .kamu import kamu_sonucu, vaka_bul, vaka_degerlendir
-from .klinik_olcum import ALANLAR, TUR_ADLARI, OlcumHatasi, olcum_dogrula
+from .klinik_olcum import ALANLAR, TUR_ADLARI, OlcumHatasi, olcum_dogrula, olcum_yorumu
 from .klinik_veri import yukle_klinik_csv
 from .models import (
     AccessCode,
@@ -31,9 +31,19 @@ from .models import (
     Doctor,
     HekimKarari,
     KlinikOlcum,
+    MolekulerBulgu,
     Patient,
     PaylasilanSonuc,
     utcnow,
+)
+from .molekuler import (
+    ALAN_KURAL_ADI,
+    ALAN_SECENEKLERI,
+    TUM_SONUCLAR,
+    MolekulerHatasi,
+    bulgu_dogrula,
+    degerlendir,
+    kural_degeri,
 )
 from .services import (
     DomainError,
@@ -183,6 +193,9 @@ def _detail_context(db: Session, patient: Patient, **extra: Any) -> dict[str, An
         "bt_sonuclari": _bt_rows(db, patient),
         "olcum_alanlari": list(ALANLAR.keys()),
         "olcumler": _olcum_rows(db, patient),
+        "molekuler_alanlari": list(ALAN_SECENEKLERI.keys()),
+        "molekuler_sonuclari": TUM_SONUCLAR,
+        "molekuler": _molekuler_rows(db, patient),
     }
     ctx.update(extra)
     return ctx
@@ -289,18 +302,53 @@ def _olcum_rows(db: Session, patient: Patient) -> list[dict[str, Any]]:
         .order_by(KlinikOlcum.created_at.desc(), KlinikOlcum.id.desc())
     ).all()
     paylasilan = _paylasilan_anahtarlar(db, patient)
-    return [
+    satirlar: list[dict[str, Any]] = []
+    for kayit in kayitlar:
+        yorum = olcum_yorumu(kayit.alan, kayit.deger)
+        satirlar.append(
+            {
+                "id": kayit.id,
+                "tarih": fmt_date(kayit.created_at),
+                "tur": TUR_ADLARI.get(kayit.olcum_turu, kayit.olcum_turu),
+                "alan": kayit.alan,
+                "deger": kayit.deger,
+                "birim": kayit.birim,
+                "paylasildi": ("olcum", kayit.id) in paylasilan,
+                "yorum": yorum.etiket,
+                "dikkat": yorum.dikkat,
+                "yorum_aciklama": yorum.aciklama,
+            }
+        )
+    return satirlar
+
+
+def _molekuler_rows(db: Session, patient: Patient) -> dict[str, Any]:
+    """Hekimin girdiği histoloji ve moleküler bulguları ve bunların kural eşleşmelerini döner.
+
+    Bu bilgi yalnızca hekim sayfasında gösterilir. Hasta paneline gönderilmez.
+    """
+    kayitlar = db.scalars(
+        select(MolekulerBulgu)
+        .where(MolekulerBulgu.patient_id == patient.id)
+        .order_by(MolekulerBulgu.created_at.desc(), MolekulerBulgu.id.desc())
+    ).all()
+    bulgular = [
         {
             "id": kayit.id,
             "tarih": fmt_date(kayit.created_at),
-            "tur": TUR_ADLARI.get(kayit.olcum_turu, kayit.olcum_turu),
             "alan": kayit.alan,
             "deger": kayit.deger,
-            "birim": kayit.birim,
-            "paylasildi": ("olcum", kayit.id) in paylasilan,
         }
         for kayit in kayitlar
     ]
+    # Aynı alan için en yeni kayıt geçerlidir. Liste en yeniden eskiye sıralıdır.
+    son: dict[str, str] = {}
+    for kayit in kayitlar:
+        kural_alan = ALAN_KURAL_ADI.get(kayit.alan)
+        deger = kural_degeri(kayit.alan, kayit.deger)
+        if kural_alan and deger and kural_alan not in son:
+            son[kural_alan] = deger
+    return {"bulgular": bulgular, "oneriler": degerlendir(son) if son else []}
 
 
 # --- Genel ------------------------------------------------------------------
@@ -649,6 +697,47 @@ def doctor_add_olcum(
     )
     db.commit()
     return RedirectResponse(f"/doktor/hasta/{patient.id}?olcum=1", status_code=303)
+
+
+@router.post("/doktor/hasta/{patient_id}/molekuler", response_model=None)
+def doctor_add_molekuler(
+    patient_id: int,
+    request: Request,
+    alan: str = Form(""),
+    sonuc: str = Form(""),
+    csrf_field: str = Form("", alias="csrf_token"),
+    doctor: Doctor = Depends(current_doctor),
+    db: Session = Depends(get_db),
+) -> HTMLResponse | RedirectResponse:
+    check_csrf(request, csrf_field)
+    patient = _owned_patient(db, doctor, patient_id)
+    try:
+        bulgu_dogrula(alan, sonuc)
+    except MolekulerHatasi as exc:
+        return render(
+            request,
+            "doctor_patient_detail.html",
+            _detail_context(db, patient, molekuler_error=str(exc)),
+            status_code=400,
+            no_store=True,
+        )
+    db.add(
+        MolekulerBulgu(
+            patient_id=patient.id,
+            created_at=utcnow(),
+            alan=alan,
+            deger=sonuc,
+        )
+    )
+    audit(
+        db,
+        f"doktor:{doctor.id}",
+        "molekuler_ekle",
+        f"hasta:{patient.id}",
+        detail=alan,
+    )
+    db.commit()
+    return RedirectResponse(f"/doktor/hasta/{patient.id}?molekuler=1", status_code=303)
 
 
 @router.post("/doktor/hasta/{patient_id}/paylasim", response_model=None)

@@ -112,6 +112,54 @@
 </section>
 
 <section>
+  <h2>Histoloji ve moleküler bulgular (yalnızca hekim görür)</h2>
+  <p class="alert" role="note">Bu bölüm tanı koymaz. Girilen bulgulara göre kural kütüphanesinden taslak öneriler gösterilir. Kuralların kaynak doğrulaması sürüyor. Tedavi seçimi ve doz hekime aittir. Bu alana yalnızca yapay test hastalarının bulguları girilir.</p>
+  {% if molekuler_error %}<p class="alert" role="alert">{{ molekuler_error }}</p>{% endif %}
+  <form method="post" action="/doktor/hasta/{{ patient.id }}/molekuler" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label>Alan
+      <select name="alan" required>
+        {% for alan in molekuler_alanlari %}<option value="{{ alan }}">{{ alan }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Sonuç
+      <select name="sonuc" required>
+        {% for sonuc in molekuler_sonuclari %}<option value="{{ sonuc }}">{{ sonuc }}</option>{% endfor %}
+      </select>
+    </label>
+    <button type="submit">Bulguyu ekle</button>
+  </form>
+
+  {% if molekuler.bulgular %}
+    <table>
+      <thead>
+        <tr><th>Tarih</th><th>Alan</th><th>Sonuç</th></tr>
+      </thead>
+      <tbody>
+        {% for b in molekuler.bulgular %}
+        <tr><td>{{ b.tarih }}</td><td>{{ b.alan }}</td><td>{{ b.deger }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <h3>Kural değerlendirmesi</h3>
+    {% if molekuler.oneriler %}
+      {% for o in molekuler.oneriler %}
+        <p>
+          <strong>{{ o.seviye_adi }}: {{ o.baslik }}</strong><br>
+          {{ o.metin }}
+          {% if o.ilac_sinifi %}<br>İlaç sınıfı: {{ o.ilac_sinifi }}{% endif %}
+          <br><span class="muted">Kaynak: {{ o.kaynak }}{% if not o.dogrulandi %}. Taslak, kaynak doğrulanmadı.{% endif %} Hekim değerlendirmesi gerekir.</span>
+        </p>
+      {% endfor %}
+    {% else %}
+      <p class="muted">Girilen bulgularla eşleşen kural yok.</p>
+    {% endif %}
+  {% else %}
+    <p class="muted">Henüz histoloji ya da moleküler bulgu girilmedi.</p>
+  {% endif %}
+</section>
+
+<section>
   <h2>EKG ve kan değerleri (yalnızca test hastası)</h2>
   <p class="alert" role="note">Bu alana yalnızca yapay test hastalarının değerleri girilir. Gerçek hasta verisi girilmez.</p>
   {% if olcum_error %}<p class="alert" role="alert">{{ olcum_error }}</p>{% endif %}
@@ -129,9 +177,10 @@
   </form>
 
   {% if olcumler %}
+    <p class="muted">Değerlendirme CTCAE v5.0 derece eşikleriyle yapılır. Üst ve alt sınırlar laboratuvara göre değişir. Bu sayfadaki sınırlar varsayılan değerlerdir. Bu bir tanı değildir.</p>
     <table>
       <thead>
-        <tr><th>Tarih</th><th>Tür</th><th>Alan</th><th>Değer</th><th>Birim</th><th>Hasta paneli</th></tr>
+        <tr><th>Tarih</th><th>Tür</th><th>Alan</th><th>Değer</th><th>Birim</th><th>Değerlendirme</th><th>Hasta paneli</th></tr>
       </thead>
       <tbody>
         {% for o in olcumler %}
@@ -141,6 +190,7 @@
           <td>{{ o.alan }}</td>
           <td>{{ o.deger }}</td>
           <td>{{ o.birim }}</td>
+          <td title="{{ o.yorum_aciklama }}">{% if o.dikkat %}<strong>{{ o.yorum }}</strong>{% else %}{{ o.yorum }}{% endif %}</td>
           <td>
             <form method="post" action="/doktor/hasta/{{ patient.id }}/paylasim">
               <input type="hidden" name="csrf_token" value="{{ csrf }}">
